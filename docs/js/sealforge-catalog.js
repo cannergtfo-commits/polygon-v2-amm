@@ -107,15 +107,15 @@ window.SEALFORGE_APPS = [
     name: "Dicebound Tales",
     kind: "game",
     icon: "dicebound-icon.png",
-    file: "DiceboundTales-1.1.apk",
-    href: "https://github.com/cannergtfo-commits/polygon-v2-amm/releases/download/blazar-apps/DiceboundTales-1.1.apk",
+    file: "DiceboundTales-1.1.2.apk",
+    href: "https://github.com/cannergtfo-commits/polygon-v2-amm/releases/download/blazar-apps/DiceboundTales-1.1.2.apk",
     match: "DiceboundTales",
-    version: "1.1",
-    size: "4.0 MB",
-    updated: "November 27, 2026",
+    version: "1.1.2",
+    size: "5.3 MB",
+    updated: "November 28, 2026",
     summary: "Offline text RPG with an automated narrator, branching tales in Thalorin, dice rolls, and a hero who levels up through missions.",
-    notes: "New in 1.1: upload a custom hero portrait (it stays on the device), up to two Redo charges to rewind a choice, a fight turn, or a death, and the Hall of the Fallen — a read-only archive if a hero dies without a Redo. Four branching stories, a saved hero profile, guild missions and a shop. Sideload this debug-signed APK (package tales.dicebound.game, versionCode 2). You can install over 1.0. Android will ask before the install. Everything runs offline; no account and no wallet. Source and release notes: https://github.com/cannergtfo-commits/dicebound-tales/releases/tag/v1.1.0. This work includes material from the SRD 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.",
+    notes: "New in 1.1.2: Lyra's in-story comments fade after a few seconds (they also live in a Lyra tab in the Log), with new combat-start and stealth lines; dedicated art for 24 monsters, including the Giant Spider, Vesk, cultists and twig blights. QA fixes: notices no longer cover Lyra's comments, a story-screen crash is fixed, Vesk is capped at 2 Inflict Wounds per fight, the Gloamwood quiet route raises heroes to level 2 before the boss, and Redo is offered again on a second death. Sideload this debug-signed APK (package tales.dicebound.game, versionCode 4). You can install over 1.1. Android will ask before the install. Everything runs offline; no account and no wallet. Source and release notes: https://github.com/cannergtfo-commits/dicebound-tales/releases/tag/v1.1.2. This work includes material from the SRD 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.",
     shots: ["dicebound/title.jpg", "dicebound/hero-profile.jpg", "dicebound/portrait-upload.jpg", "dicebound/hub-custom-portrait.jpg", "dicebound/story.jpg", "dicebound/combat.jpg", "dicebound/missions.jpg"],
-    sha256: "51609519dd05f8f179d99b8073e325662e244a00930db33b63a531e5d9247b4d"
+    sha256: "72cb4802c8e042584e81e4dfd9cf8b44c3419a1567d735370c175115c2d72788"
   }
 ];
