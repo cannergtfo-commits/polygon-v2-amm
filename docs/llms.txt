@@ -13,20 +13,28 @@ Key facts: chain 137, native POL, wrapped WPOL 0x0d500B1d8E8eF31E21C99d1Db9A6444
 - Grok app: grok.com/connectors -> New Connector -> Custom, paste the MCP URL. xAI API (Responses / xai-sdk): tools entry {"type":"mcp","server_url":"https://api.blazarforce.net/mcp","server_label":"blazar_polygon"} (xai-sdk: mcp(server_url=..., server_label=...)).
 - Local (npm, stdio): npx -y blazar-polygon-plugin
 - Public endpoint = read-only tools + UNSIGNED builds only. No signing tool, no wallet maker.
-- Most tools are free; 16 analytics tools (incl. pre-trade checks) are pay-per-call via x402 (USDC on Polygon) after 3 free calls/min; your wallet's first paid call is free. See "Pay-per-call (x402)" below.
+- Most tools are free; 25 analytics tools (pre-trade checks, verdicts, cross-chain compare and bridge quotes) are pay-per-call via x402 (USDC on Base or Polygon) after 3 free calls/min; your wallet's first paid call is free. See "Pay-per-call (x402)" below.
 
 ## Start here
 - MCP tool `blazar_overview` or REST `GET /v1/overview`: what is live, fees, top pools, BZB price, reward status, and which tool to use for what.
 - One-call builds (`blazar_build_swap`, `blazar_build_stake`, `blazar_build_claim`, `blazar_build_deploy`) return ordered `txs[]` with a summary per tx, the simulation, the quote and `warnings[]`.
 - Amounts are human units ("1.5" POL), unless amountIsBaseUnits=true.
 - Any other Polygon token: `blazar_any_quote` and `blazar_build_any_swap` (KyberSwap and LI.FI compared, Velora fallback; safety check, router allowlist, exact approve, simulation). Unknown token: `blazar_token_safety` first. BZB/BBY: use `blazar_build_swap`.
-- Base (8453) and Ethereum (1): the same general tools with `chain: "base"` or `chain: "ethereum"` (`blazar_any_quote`, `blazar_build_any_swap`, `blazar_token_safety`, `blazar_portfolio`, `blazar_tx_status`, `blazar_gas`, `blazar_allowances`, `blazar_build_revoke`, `blazar_batch_calls`). Native coin is ETH; USD prices from DefiLlama; Base gas estimates exclude the L1 data fee. BZB, BlazarSwap, staking, trading rewards, NFTs and deploys are Polygon only. `blazar_chains` lists ids, tokens and RPCs.
+- Base (8453) and Ethereum (1): the same general tools with `chain: "base"` or `chain: "ethereum"` (`blazar_any_quote`, `blazar_build_any_swap`, `blazar_token_safety`, `blazar_portfolio`, `blazar_tx_status`, `blazar_gas`, `blazar_allowances`, `blazar_build_revoke`, `blazar_batch_calls`, `blazar_trade_cost`, `blazar_simulate_tx`, `blazar_decode_tx`, `blazar_recent_events`, every pre-trade / verdict / wallet-risk tool; cross-chain: `blazar_cross_chain_compare`, `blazar_bridge_quote`, `blazar_token_price`). Native coin is ETH; USD prices from DefiLlama; Base gas estimates exclude the L1 data fee. BZB, BlazarSwap, staking, trading rewards, NFTs and deploys are Polygon only. `blazar_chains` lists ids, tokens and RPCs.
 - Wallet basics: `blazar_portfolio` (POL, tokens, LP, staking, USD), `blazar_tx_status` (did it land? decoded logs, revert reason; never blind-retry), `blazar_gas`, `blazar_allowances` + `blazar_build_revoke`.
 - Smart wallets: every build returns `batch`, one EIP-5792 wallet_sendCalls request; `blazar_batch_calls` combines builds.
 - MCP: protocol 2026-07-28 (server/discover, stateless) and 2025-11-25 and older; outputSchema + structuredContent on every tool; prompts (swap_any_token_safely, buy_bzb_safely, find_best_earning, check_my_rewards, audit_my_approvals, portfolio_checkup); resources (contracts, tokens, ABIs, routing, errors, reward rules). Errors carry retryable, retryAfterMs and a docs link.
 - Bots: `blazar_compare_venues`, `blazar_check_limit`, `blazar_plan_twap` (dry run), `blazar_recent_events` (log polling), `blazar_trading_rewards_preview` (estimate, not payment; swap-desk rules: no minimum trade, no per-wallet cap, same-wallet round trips within 10 min netted), `blazar_rank_earning` (flags dead rewards).
 - NFTs: `blazar_nft_collections`, `blazar_nft_holder`, `blazar_nft_listings`, unsigned `blazar_build_nft_transfer` / `blazar_build_nft_approve`.
 - Any tool over REST: `GET /v1/tools`, `POST /v1/tools/{name}`.
+
+## Cross-chain: where to trade and bridge quotes (Polygon / Base / Ethereum, read-only)
+- `blazar_cross_chain_compare {token, chains?, sizesUsd?, addresses?, maxCostBps?}` ($0.005): the same token on Polygon, Base and Ethereum: price per chain, DEX liquidity, and the all-in cost in bps (impact + fees + gas) of a $100 / $1k / $10k buy from native USDC; returns `bestChain`, `bestBySize`, `savingsVsWorstBps`, `priceSpreadPct`, `go`. Same-symbol impostors (>10% price gap) are excluded. REST `GET https://api.blazarforce.net/v1/cross-chain/compare?token=LINK`.
+- `blazar_cross_chain_compare_batch {tokens[1-5]}` ($0.02). REST `GET /v1/cross-chain/compare/batch?tokens=LINK,AAVE,base:0x...`.
+- `blazar_bridge_quote {fromChain, toChain, token, amount, toToken?, maxCostPct?}` ($0.004): LI.FI routes (20+ bridges), Across and Relay compared on one price basis: `best`, `fastest`, all `routes` (output, totalCostUsd, costPct, feesUsd, gasUsd, etaSeconds), `go` and a `plan`. Set `toToken` for a move-and-swap quote. QUOTES ONLY: no transactions or calldata. REST `GET /v1/bridge/quote?fromChain=base&toChain=polygon&token=USDC&amount=1000`.
+- `blazar_bridge_quote_batch {routes[1-5]}` ($0.015): `"from:to:token:amount[:toToken]"` strings. REST `GET /v1/bridge/quote/batch?routes=base:polygon:USDC:1000,ethereum:base:ETH:0.5:USDC`.
+- `blazar_token_price {tokens[1-20], chain?}` ($0.001): USD price, DEX liquidity, 24h volume / change and main pool for up to 20 tokens on any of the three chains (`"base:0x..."` prefixes). REST `GET /v1/price?tokens=USDC,base:WETH,ethereum:LINK`.
+- Now on Base and Ethereum too (`chain` param): `blazar_trade_cost` (aggregator round trip), `blazar_simulate_tx`, `blazar_decode_tx`, `blazar_recent_events` (`source: "pool"` for any Uniswap V2 / V3 pool, `"transfers"` for ERC-20 transfers). Swap builds stay same-chain.
 
 ## Token verdict and wallet risk (flagship paid tools, Base / Polygon / Ethereum)
 - `blazar_token_verdict {token, chain?, sizeUsd?}` ($0.01): grade A-F, score 0-100, `verdict` go / caution / no-go, `go` boolean, `summary`, up to 5 `reasons[]` and live `metrics` (price, liquidity, 24h volume and txns, age, holders, top-10 and largest-wallet share, buy / sell tax, simulated round-trip loss, sell simulation, owner powers, proxy, LP lock, cross-pool price spread). Real buy + sell simulation at the current block. Typically 1-4 s. REST `GET https://api.blazarforce.net/v1/verdict?token=0x...&chain=base`.
@@ -54,15 +62,15 @@ Tag a BlazarFeeRouter swap with your referrer address so BlazarForce can attribu
 - Attribution only today, read from tx input. Any referrer rewards would be announced separately; nothing changes on-chain.
 
 ## Pay-per-call (x402) on the hosted endpoint
-Most tools are free. 20 heavy tools are pay-per-call in USDC on Base or Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). Each signed payment is single-use and must be for exactly the listed amount (over- and under-payments are refused before any facilitator call). First paid call per wallet is free: send a normal x402 payment; it is verified (valid signature, funded balance) but not settled, once per payer wallet that has never paid (global daily cap). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
+Most tools are free. 25 heavy tools are pay-per-call in USDC on Base or Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). Each signed payment is single-use and must be for exactly the listed amount (over- and under-payments are refused before any facilitator call). First paid call per wallet is free: send a normal x402 payment; it is verified (valid signature, funded balance) but not settled, once per payer wallet that has never paid (global daily cap). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
 - Pricing (machine-readable): https://api.blazarforce.net/x402
 - Always free: discovery, prices, pools, token lists, quotes and every swap / tx build (blazar_quote, blazar_build_swap, blazar_check_limit, blazar_any_quote, blazar_build_any_swap), referrer leaderboard, gas, tx status, staking, trading-rewards status and claims, NFTs, deploy templates, decode, batch, revoke.
-- Paid: blazar_token_verdict_batch $0.04 · blazar_wallet_risk_batch $0.02 · blazar_token_verdict $0.01 · blazar_trading_rewards_preview $0.005 · blazar_pretrade_check $0.003 · blazar_compare_venues $0.003 · blazar_rug_check $0.002 · blazar_insider_check $0.002 · blazar_trade_cost $0.002 · blazar_plan_twap $0.002 · blazar_token_safety $0.002 · blazar_allowances $0.002 · blazar_recent_events $0.002 · blazar_earn_strategies $0.002 · blazar_rank_earning $0.002 · blazar_liquidity_check $0.001 · blazar_launch_screen $0.001 · blazar_portfolio $0.0005 · blazar_simulate_tx $0.0005
+- Paid: blazar_token_verdict_batch $0.040 · blazar_wallet_risk_batch $0.020 · blazar_cross_chain_compare_batch $0.020 · blazar_bridge_quote_batch $0.015 · blazar_token_verdict $0.010 · blazar_trading_rewards_preview $0.005 · blazar_cross_chain_compare $0.005 · blazar_bridge_quote $0.004 · blazar_compare_venues $0.003 · blazar_wallet_risk $0.003 · blazar_pretrade_check $0.003 · blazar_trade_cost $0.002 · blazar_plan_twap $0.002 · blazar_token_safety $0.002 · blazar_allowances $0.002 · blazar_recent_events $0.002 · blazar_earn_strategies $0.002 · blazar_rank_earning $0.002 · blazar_rug_check $0.002 · blazar_insider_check $0.002 · blazar_token_price $0.001 · blazar_liquidity_check $0.001 · blazar_launch_screen $0.001 · blazar_portfolio $0.0005 · blazar_simulate_tx $0.0005
 - REST: over the allowance you get HTTP 402 with a PAYMENT-REQUIRED header. Retry with PAYMENT-SIGNATURE (any x402 v2 client, e.g. @x402/fetch). Receipt (tx hash) in PAYMENT-RESPONSE. Paying callers get a 600/min limit instead of 60/min.
 - MCP: tools/call returns isError with structuredContent = PaymentRequired. Retry with params._meta["x402/payment"] (the @x402/mcp client does this). Receipt in result._meta["x402/payment-response"].
 - Networks: Base eip155:8453 (USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, facilitator https://facilitator.payai.network) or Polygon eip155:137 (USDC 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359, facilitator https://x402.polygon.technology); payTo 0x6F47aa396215ab22647dDB3E86b4663DFe11dB14 on both; gasless for the payer (EIP-3009 transferWithAuthorization). Every 402 lists both options.
 
-## Tools (53; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
+## Tools (58; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
 - blazar_overview (read)
 - blazar_quote (read)
 - blazar_compare_venues (read)
@@ -73,6 +81,11 @@ Most tools are free. 20 heavy tools are pay-per-call in USDC on Base or Polygon 
 - blazar_token_verdict_batch (read)
 - blazar_wallet_risk (read)
 - blazar_wallet_risk_batch (read)
+- blazar_token_price (read)
+- blazar_cross_chain_compare (read)
+- blazar_cross_chain_compare_batch (read)
+- blazar_bridge_quote (read)
+- blazar_bridge_quote_batch (read)
 - blazar_pretrade_check (read)
 - blazar_rug_check (read)
 - blazar_insider_check (read)

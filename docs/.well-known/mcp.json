@@ -3,7 +3,7 @@
  "name": "net.blazarforce/blazar-polygon",
  "title": "Blazar Polygon plugin: BZB token, BlazarSwap DEX & trading rewards (Polygon)",
  "description": "Polygon-first swaps for agents: pre-trade go/no-go checks for any EVM token, BZB via BlazarFeeRouter (earns trading rewards) and any other token via KyberSwap/LI.FI/Velora on Polygon, Base and Ethereum; portfolio, tx status, gas, approvals, staking. Read-only + unsigned txs.",
- "version": "0.8.0",
+ "version": "0.9.0",
  "websiteUrl": "https://blazarforce.net/agents.html",
  "remotes": [
   {
@@ -47,7 +47,7 @@
    "price": {
     "usd": 0.003,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -69,7 +69,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -123,13 +123,73 @@
    }
   },
   {
+   "name": "blazar_token_price",
+   "kind": "read",
+   "description": "USD prices for 1-20 tokens on Polygon, Base or Ethereum with DEX liquidity, volume and main pool.",
+   "price": {
+    "usd": 0.001,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_cross_chain_compare",
+   "kind": "read",
+   "description": "Where to trade: one token on Polygon vs Base vs Ethereum: price, depth, all-in cost at $100 / $1k / $10k, best chain, go / no-go.",
+   "price": {
+    "usd": 0.005,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_cross_chain_compare_batch",
+   "kind": "read",
+   "description": "Batch where-to-trade: 1-5 tokens per call.",
+   "price": {
+    "usd": 0.02,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_bridge_quote",
+   "kind": "read",
+   "description": "Bridge quote between Polygon, Base and Ethereum: LI.FI routes, Across and Relay compared; best, fastest, cost, ETA, move-and-swap. Quotes only.",
+   "price": {
+    "usd": 0.004,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_bridge_quote_batch",
+   "kind": "read",
+   "description": "Batch bridge quotes: 1-5 routes per call.",
+   "price": {
+    "usd": 0.015,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
    "name": "blazar_pretrade_check",
    "kind": "read",
    "description": "Pre-trade check: go / caution / no-go for any EVM token (Polygon, Base, Ethereum): rug risk, insiders, liquidity and launch screen in one call.",
    "price": {
     "usd": 0.003,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -141,7 +201,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -153,7 +213,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -165,7 +225,7 @@
    "price": {
     "usd": 0.001,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -177,7 +237,7 @@
    "price": {
     "usd": 0.001,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -194,7 +254,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -211,7 +271,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -228,7 +288,7 @@
    "price": {
     "usd": 0.0005,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -250,7 +310,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -287,7 +347,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -334,7 +394,7 @@
    "price": {
     "usd": 0.005,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -356,7 +416,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -368,7 +428,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -420,7 +480,7 @@
    "price": {
     "usd": 0.0005,
     "scheme": "exact",
-    "network": "eip155:137",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }

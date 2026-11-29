@@ -21,11 +21,14 @@ Use the `blazar-polygon` MCP server (Blazar Polygon plugin) when it is connected
 | Is this the best price? | `blazar_compare_venues` | `GET /v1/venues/compare` |
 | Limit order / TWAP (dry run) | `blazar_check_limit`, `blazar_plan_twap` | `GET /v1/bots/limit`, `GET /v1/bots/twap` |
 | Pre-trade cost gate (round trip at live gas; go only if expected move >= 2x break-even) | `blazar_trade_cost` | `GET /v1/bots/trade-cost` |
+| Which chain is cheapest to trade this token on (Polygon vs Base vs Ethereum, $100 / $1k / $10k all-in cost); batch up to 5 | `blazar_cross_chain_compare`, `blazar_cross_chain_compare_batch` | `GET /v1/cross-chain/compare`, `GET /v1/cross-chain/compare/batch` |
+| Bridge quote between Polygon, Base and Ethereum (best / fastest route, cost, ETA, move-and-swap; quotes only, never calldata); batch up to 5 | `blazar_bridge_quote`, `blazar_bridge_quote_batch` | `GET /v1/bridge/quote`, `GET /v1/bridge/quote/batch` |
+| Prices for up to 20 tokens on any chain | `blazar_token_price` | `GET /v1/price` |
 | Grade any token A-F with go / no-go and live metrics (Base, Polygon, Ethereum); batch up to 5 | `blazar_token_verdict`, `blazar_token_verdict_batch` | `GET /v1/verdict`, `GET /v1/verdict/batch` |
 | Is this address safe to pay / approve? (sanctions, phishing, contract vs wallet, address poisoning); batch up to 20 | `blazar_wallet_risk`, `blazar_wallet_risk_batch` | `GET /v1/wallet-risk`, `GET /v1/wallet-risk/batch` |
 | Should I buy this token? One verdict: go / caution / no-go (any EVM token) | `blazar_pretrade_check` (or `blazar_rug_check`, `blazar_insider_check`, `blazar_liquidity_check`, `blazar_launch_screen`) | `GET /v1/pretrade`, `/v1/pretrade/rug`, `/insiders`, `/liquidity`, `/launch` |
 | Referrer attribution and weekly leaderboard | `blazar_build_swap` with `referrer`, `blazar_referrer_leaderboard` | `GET /v1/referrers` |
-| Watch swaps and pool prices | `blazar_recent_events` | `GET /v1/events` |
+| Watch swaps and pool prices (any Uniswap V2 / V3 pool or ERC-20 transfers on Polygon, Base, Ethereum) | `blazar_recent_events` | `GET /v1/events` |
 | Trading-rewards rank (estimate) | `blazar_trading_rewards_preview` | `GET /v1/rewards/preview` |
 | Rank earning options, flag dead rewards | `blazar_rank_earning` | `GET /v1/earn/rank` |
 | Staking v2 (not deployed yet) | `blazar_staking_v2_info`, `blazar_build_staking_v2` | `GET /v1/staking-v2`, `POST /v1/tx/staking-v2` |

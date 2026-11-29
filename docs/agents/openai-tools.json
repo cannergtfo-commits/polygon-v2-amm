@@ -214,7 +214,7 @@
   "type": "function",
   "function": {
    "name": "blazar_trade_cost",
-   "description": "Pre-trade cost gate for bots (read-only): prices a full round trip (tokenIn -> tokenOut -> back) through BlazarFeeRouter at the live Polygon gas price (gas station v2, RPC fallback). Returns gas %, pool + wrapper fees + impact %, roundTripCostPct, breakEvenMovePct, and go=true only when expectedMovePct >= gateMultiple (default 2) x break-even. Also cheapBaseFeeGwei (gas <= 0.5% of notional). Never sends anything. Polygon only (chain 137).",
+   "description": "Pre-trade cost gate for bots (read-only): prices a full round trip (tokenIn -> tokenOut -> back) through BlazarFeeRouter at the live Polygon gas price (gas station v2, RPC fallback), or on Base / Ethereum (chain param) through the aggregators (KyberSwap and LI.FI compared) with their gas estimates in USD. Returns gas %, pool + wrapper fees + impact %, roundTripCostPct, breakEvenMovePct, and go=true only when expectedMovePct >= gateMultiple (default 2) x break-even. Also cheapBaseFeeGwei (gas <= 0.5% of notional). Never sends anything.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -257,6 +257,15 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 2
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default: BlazarFeeRouter quotes), \"base\" or \"ethereum\" (aggregator quotes; any token pair).",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
      }
     },
     "required": [
@@ -421,6 +430,319 @@
     },
     "required": [
      "addresses"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_token_price",
+   "description": "USD price for 1-20 tokens in one call on Polygon (default), Base or Ethereum, mixed chains allowed (\"base:0x...\", \"ethereum:LINK\"): price (DefiLlama, DexScreener fallback), total DEX liquidity, 24h volume and change, main pool, and the DEX-vs-aggregator price gap. Fast (~0.5-1.5 s, cached ~30 s). Use for valuations, watchlists and sanity checks before quoting. Read-only.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tokens": {
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 52
+      },
+      "description": "1-20 tokens: listed symbols or 0x addresses; prefix \"base:\" / \"ethereum:\" / \"polygon:\" to pick a chain per entry. GET: comma-separated."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     }
+    },
+    "required": [
+     "tokens"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_cross_chain_compare",
+   "description": "WHERE TO TRADE: compare the same token on Polygon, Base and Ethereum ($0.005): price on each chain, DEX liquidity, and the all-in cost (price impact + pool / provider fees + gas, in bps) of buying $100 / $1k / $10k (or your sizesUsd) from native USDC, with bestChain, bestBySize, savingsVsWorstBps, cross-chain price gap and go / no-go against maxCostBps (default 100). Token by symbol (USDC, WETH, LINK, AAVE...) or \"chain:0x...\"; same asset mapped via curated lists, KyberSwap verified, then LI.FI (flagged), or pass addresses. Read-only.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 52,
+      "description": "Token: a symbol (USDC, WETH, ETH, LINK, AAVE, UNI, WBTC...) mapped on each chain, or \"chain:0x...\" (e.g. \"base:0x...\") to start from one chain's address."
+     },
+     "chains": {
+      "description": "Chains to compare (default all three). GET: comma-separated.",
+      "minItems": 2,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "polygon",
+        "base",
+        "ethereum"
+       ]
+      }
+     },
+     "sizesUsd": {
+      "description": "Trade sizes in USD (default 100, 1000, 10000). The middle size decides bestChain. GET: comma-separated.",
+      "minItems": 1,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 10,
+       "maximum": 100000
+      }
+     },
+     "addresses": {
+      "description": "Optional explicit mapping as \"chain:0x...\" entries (one per chain) when the symbol is ambiguous. GET: comma-separated.",
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 44,
+       "maxLength": 60
+      }
+     },
+     "maxCostBps": {
+      "description": "go is true when the best chain's all-in cost at the decision size is at or below this. Default 100 (1%).",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5000
+     }
+    },
+    "required": [
+     "token"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_cross_chain_compare_batch",
+   "description": "Batch WHERE TO TRADE: 1-5 tokens in one call ($0.02), each with bestChain, bestBySize, all-in cost in bps and go / no-go (same engine as blazar_cross_chain_compare), plus a bestChainTally. Use to route a basket or a watchlist to the cheapest chain.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tokens": {
+      "minItems": 1,
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 52
+      },
+      "description": "1-5 tokens (symbols, or \"chain:0x...\"). GET: comma-separated."
+     },
+     "chains": {
+      "description": "Chains to compare (default all three). GET: comma-separated.",
+      "minItems": 2,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "polygon",
+        "base",
+        "ethereum"
+       ]
+      }
+     },
+     "sizesUsd": {
+      "description": "Trade sizes in USD (default 100, 1000, 10000). The middle size decides bestChain. GET: comma-separated.",
+      "minItems": 1,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 10,
+       "maximum": 100000
+      }
+     },
+     "maxCostBps": {
+      "description": "go is true when the best chain's all-in cost at the decision size is at or below this. Default 100 (1%).",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5000
+     }
+    },
+    "required": [
+     "tokens"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_bridge_quote",
+   "description": "BRIDGE QUOTE between Polygon, Base and Ethereum ($0.004): best route with output amount, total cost in USD and %, provider fees, source gas and ETA, comparing LI.FI routes (CCTP, Across, Stargate, Relay and 20+ bridges), Across and Relay directly. Returns best, fastest, all routes, go / caution against maxCostPct (default 1%), and a plan; set toToken to quote a move-and-swap (e.g. ETH on Ethereum -> USDC on Base). QUOTES ONLY: no transactions or calldata are returned and nothing is signed or sent.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "fromChain": {
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ],
+      "description": "Source chain."
+     },
+     "toChain": {
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ],
+      "description": "Destination chain (must differ)."
+     },
+     "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "description": "Token to move on the source chain: symbol (USDC, ETH, WETH, USDT, DAI...) or 0x address. \"ETH\" on Polygon means bridged WETH."
+     },
+     "toToken": {
+      "description": "Token to receive on the destination chain (default: the same asset). A different token = move-and-swap quote.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42
+     },
+     "amount": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d+(\\.\\d+)?$",
+      "description": "Amount of tokenIn in HUMAN units, not wei: \"1.5\" = 1.5 POL, \"250\" = 250 BZB. Set amountIsBaseUnits=true to pass wei/base units instead."
+     },
+     "amountIsBaseUnits": {
+      "description": "If true, amount is in base units (wei for 18-decimal tokens; 6 decimals for USDC). Default false.",
+      "type": "boolean"
+     },
+     "slippageBps": {
+      "description": "Slippage for route quotes, default 50.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300
+     },
+     "maxCostPct": {
+      "description": "go is true when the best route's all-in cost is at or below this percent. Default 1.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 20
+     }
+    },
+    "required": [
+     "fromChain",
+     "toChain",
+     "token",
+     "amount"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_bridge_quote_batch",
+   "description": "Batch bridge quotes: 1-5 routes in one call ($0.015) as \"fromChain:toChain:token:amount[:toToken]\" strings (e.g. base:polygon:USDC:1000), each with best, fastest, cost %, ETA and go / caution (same engine as blazar_bridge_quote). Use to pick the cheapest chain to fund, or to price several sizes. Quotes only.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "routes": {
+      "minItems": 1,
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "minLength": 7,
+         "maxLength": 140
+        },
+        {
+         "type": "object",
+         "properties": {
+          "fromChain": {
+           "type": "string",
+           "enum": [
+            "polygon",
+            "base",
+            "ethereum"
+           ],
+           "description": "Source chain."
+          },
+          "toChain": {
+           "type": "string",
+           "enum": [
+            "polygon",
+            "base",
+            "ethereum"
+           ],
+           "description": "Destination chain (must differ)."
+          },
+          "token": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 42,
+           "description": "Token to move on the source chain: symbol (USDC, ETH, WETH, USDT, DAI...) or 0x address. \"ETH\" on Polygon means bridged WETH."
+          },
+          "amount": {
+           "type": "string",
+           "maxLength": 40,
+           "pattern": "^\\d+(\\.\\d+)?$",
+           "description": "Amount of tokenIn in HUMAN units, not wei: \"1.5\" = 1.5 POL, \"250\" = 250 BZB. Set amountIsBaseUnits=true to pass wei/base units instead."
+          },
+          "toToken": {
+           "description": "Token to receive on the destination chain (default: the same asset). A different token = move-and-swap quote.",
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 42
+          }
+         },
+         "required": [
+          "fromChain",
+          "toChain",
+          "token",
+          "amount"
+         ]
+        }
+       ]
+      },
+      "description": "1-5 routes as \"fromChain:toChain:token:amount[:toToken]\" (e.g. \"base:polygon:USDC:1000\", \"ethereum:base:ETH:0.5:USDC\") or objects. GET: comma-separated strings."
+     },
+     "slippageBps": {
+      "description": "Slippage for route quotes, default 50.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300
+     },
+     "maxCostPct": {
+      "description": "go is true when the best route's all-in cost is at or below this percent. Default 1.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 20
+     }
+    },
+    "required": [
+     "routes"
     ]
    }
   }
@@ -1207,7 +1529,7 @@
   "type": "function",
   "function": {
    "name": "blazar_recent_events",
-   "description": "Read recent onchain events by log polling: BlazarFeeRouter AggregatedSwap (trader, tokens, amounts, USD) or one BlazarSwap pair's Swap + Sync (reserves and price). Returns nextFromBlock to poll again. Up to 5,000 blocks per call (about 2 hours). Polygon only (chain 137).",
+   "description": "Read recent onchain events by log polling on Polygon (default), Base or Ethereum (chain param): source pool = Swap (+ Sync) events of any Uniswap V2- or V3-style pool (amounts, side, price); source transfers = ERC-20 Transfer events of one token, optionally only to / from one address (whale and deposit watching); Polygon only: feeRouter (BlazarFeeRouter AggregatedSwap: trader, tokens, USD) and pair (a BlazarSwap pair's Swap + Sync). Returns nextFromBlock to poll again; up to 5,000 blocks and ~500 events per call.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -1215,14 +1537,41 @@
       "type": "string",
       "enum": [
        "feeRouter",
-       "pair"
+       "pair",
+       "pool",
+       "transfers"
       ],
-      "description": "feeRouter: AggregatedSwap events. pair: Swap + Sync on one BlazarSwap pair."
+      "description": "pool: Swap (+ Sync) on any Uniswap V2 / V3-style pool (any chain). transfers: ERC-20 Transfer events of token (any chain). feeRouter: BlazarFeeRouter AggregatedSwap (Polygon). pair: a BlazarSwap pair (Polygon)."
      },
      "pair": {
       "description": "BlazarSwap pair address (source=pair). From blazar_pools.",
       "type": "string",
       "pattern": "^0x[a-fA-F0-9]{40}$"
+     },
+     "pool": {
+      "description": "Pool address (source=pool): a Uniswap V2 / V3-style pool on the chosen chain, e.g. mainPool from blazar_token_price or blazar_liquidity_check.",
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$"
+     },
+     "token": {
+      "description": "Token (source=transfers): 0x address or listed symbol on the chosen chain.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42
+     },
+     "address": {
+      "description": "Optional (source=transfers): only transfers from or to this address.",
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$"
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
      },
      "fromBlock": {
       "description": "Start block (use nextFromBlock from the last call). Default: head - blocks + 1.",
@@ -1230,7 +1579,7 @@
       "pattern": "^\\d+$"
      },
      "blocks": {
-      "description": "Blocks to scan, max 5000. Default 900 (~30 min).",
+      "description": "Blocks to scan, max 5000. Default ~30 min (900 on Polygon / Base, 150 on Ethereum).",
       "type": "integer",
       "minimum": 1,
       "maximum": 5000
@@ -1782,7 +2131,7 @@
   "type": "function",
   "function": {
    "name": "blazar_decode_tx",
-   "description": "Decode calldata for a tx to a BlazarForce contract or an ERC-20 approve, e.g. one from another tool or agent, so you can check it before signing. Builds already include summaries, so this is for txs from other sources. Polygon only (chain 137).",
+   "description": "Decode calldata before signing, e.g. a tx from another tool or agent: ERC-20 approve / transfer / transferFrom on Polygon (default), Base or Ethereum (chain param; unlimited approvals flagged), plus BlazarForce contracts on Polygon. Builds already include summaries, so this is for txs from other sources.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -1793,6 +2142,15 @@
      "data": {
       "type": "string",
       "pattern": "^0x[0-9a-fA-F]*$"
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
      }
     },
     "required": [
@@ -1806,7 +2164,7 @@
   "type": "function",
   "function": {
    "name": "blazar_simulate_tx",
-   "description": "Dry-run any Polygon tx with eth_call + estimateGas from `from` (POL balance overridden, token balances real). Returns ok, gas, or an error code with a hint. Use for txs from other sources; builds already simulate. Polygon only (chain 137).",
+   "description": "Dry-run any tx on Polygon (default), Base or Ethereum (chain param) with eth_call + estimateGas from `from` (native balance overridden, token balances real). Returns ok, gas, or an error code with a hint. Use for txs from other sources; builds already simulate.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -1827,6 +2185,15 @@
       "description": "Wei, default 0.",
       "type": "string",
       "pattern": "^\\d+$"
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
      }
     },
     "required": [
