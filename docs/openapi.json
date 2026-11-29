@@ -3473,6 +3473,16 @@
           "ms": {
            "type": "integer"
           },
+          "cached": {
+           "type": "boolean",
+           "description": "Served from the 60 s shared cache."
+          },
+          "ageS": {
+           "type": "integer"
+          },
+          "at": {
+           "type": "integer"
+          },
           "note": {
            "type": "string"
           }
@@ -3783,6 +3793,16 @@
            "type": "number"
           },
           "ms": {
+           "type": "integer"
+          },
+          "cached": {
+           "type": "boolean",
+           "description": "Served from the 60 s shared cache."
+          },
+          "ageS": {
+           "type": "integer"
+          },
+          "at": {
            "type": "integer"
           },
           "note": {
