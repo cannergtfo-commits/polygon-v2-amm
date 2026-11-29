@@ -1,6 +1,6 @@
 {
  "plugin": "Blazar Polygon plugin",
- "version": "0.6.1",
+ "version": "0.6.2",
  "tools": [
   {
    "name": "blazar_overview",
