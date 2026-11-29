@@ -384,7 +384,7 @@
    "name": "blazar_wallet_risk",
    "kind": "read",
    "title": "Wallet / counterparty risk (sanctions, phishing, poisoning)",
-   "description": "Wallet / counterparty risk check ($0.003) before sending funds, paying, or approving a spender, on Base, Polygon or Ethereum: malicious-address flags (sanctioned / OFAC, phishing, stealing attacks, mixers, honeypot deployers; GoPlus), account type (plain wallet, smart contract, EIP-7702 delegated EOA), activity (sent txs, balance; never-used addresses flagged), burn / zero / precompile addresses, known protocol labels, and address-poisoning look-alikes against your own knownAddresses. Returns verdict go / caution / no-go, riskScore 0-100 and reasons. Read-only.",
+   "description": "Wallet / counterparty risk check ($0.003) before sending funds, paying, or approving a spender, on Base, Polygon or Ethereum: malicious-address flags (sanctioned / OFAC, phishing, stealing attacks, mixers, honeypot deployers; GoPlus), account type (plain wallet, smart contract, EIP-7702 delegated EOA; for contracts, whether it is an upgradeable proxy and its implementation / admin), activity (sent txs, balance; never-used addresses flagged), burn / zero / precompile addresses, known protocol labels, and address-poisoning look-alikes against your own knownAddresses. Returns verdict go / caution / no-go, riskScore 0-100 and reasons. Read-only.",
    "rest": {
     "method": "GET",
     "path": "/v1/wallet-risk"
@@ -838,7 +838,7 @@
    "name": "blazar_rug_check",
    "kind": "read",
    "title": "Rug-risk check (honeypot sim, taxes, owner powers)",
-   "description": "Rug-risk check for any EVM token: simulates a sizeUsd buy and selling it back (honeypot), buy/sell/transfer tax, owner powers in bytecode (mint, pause, blacklist, fee setters), owner renounced or not, upgradeable proxy, GoPlus flags. Verdict go / caution / no-go with reasons. Never sends anything.",
+   "description": "Rug-risk check for any EVM token: simulates a sizeUsd buy and selling it back (honeypot), buy/sell/transfer tax, owner powers in bytecode (mint, pause, blacklist, fee setters), owner renounced or not, upgradeable proxy (EIP-1967 implementation / beacon / admin, zeppelinos, EIP-1822, EIP-897; EIP-1167 clones) with implementation and admin, GoPlus flags. Verdict go / caution / no-go with reasons. Never sends anything.",
    "rest": {
     "method": "GET",
     "path": "/v1/pretrade/rug"
@@ -1126,7 +1126,7 @@
    "name": "blazar_token_safety",
    "kind": "read",
    "title": "Token safety check (honeypot, tax, verified list)",
-   "description": "Check a token on Polygon (default), Base or Ethereum (chain param) before trading it: verified-list status (curated list, KyberSwap verified list), KyberSwap honeypot / fee-on-transfer flags, EIP-1967 upgradeable proxy, a simulated transfer that measures the real transfer tax, and for unknown tokens a simulated SELL back to USDC that catches blocked-sell honeypots. Returns verdict ok / caution / blocked with each check. Heuristics only; read-only, nothing is signed.",
+   "description": "Check a token on Polygon (default), Base or Ethereum (chain param) before trading it: verified-list status (curated list, KyberSwap verified list), KyberSwap honeypot / fee-on-transfer flags, upgradeable proxy (EIP-1967, beacon, zeppelinos / FiatTokenProxy, EIP-1822, EIP-897), a simulated transfer that measures the real transfer tax, and for unknown tokens a simulated SELL back to USDC that catches blocked-sell honeypots. Returns verdict ok / caution / blocked with each check. Heuristics only; read-only, nothing is signed.",
    "rest": {
     "method": "GET",
     "path": "/v1/tokens/safety"
