@@ -3,7 +3,7 @@
  "name": "net.blazarforce/blazar-polygon",
  "title": "Blazar Polygon plugin: BZB token, BlazarSwap DEX & trading rewards (Polygon)",
  "description": "Polygon-first swaps for agents: pre-trade go/no-go checks for any EVM token, BZB via BlazarFeeRouter (earns trading rewards) and any other token via KyberSwap/LI.FI/Velora on Polygon, Base and Ethereum; portfolio, tx status, gas, approvals, staking. Read-only + unsigned txs.",
- "version": "0.7.0",
+ "version": "0.8.0",
  "websiteUrl": "https://blazarforce.net/agents.html",
  "remotes": [
   {
@@ -70,6 +70,54 @@
     "usd": 0.002,
     "scheme": "exact",
     "network": "eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_token_verdict",
+   "kind": "read",
+   "description": "Token verdict: grade A-F, score, go / caution / no-go and live metrics for any ERC-20 on Base, Polygon or Ethereum (buy + sell simulation, owner powers, holders, liquidity).",
+   "price": {
+    "usd": 0.01,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_token_verdict_batch",
+   "kind": "read",
+   "description": "Batch token verdicts: 1-5 tokens per call, mixed chains.",
+   "price": {
+    "usd": 0.04,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_wallet_risk",
+   "kind": "read",
+   "description": "Wallet / counterparty risk before paying or approving: sanctions, phishing, account type, never-used, address-poisoning look-alikes.",
+   "price": {
+    "usd": 0.003,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_wallet_risk_batch",
+   "kind": "read",
+   "description": "Batch wallet risk: 1-20 addresses per call.",
+   "price": {
+    "usd": 0.02,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }

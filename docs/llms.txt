@@ -28,6 +28,13 @@ Key facts: chain 137, native POL, wrapped WPOL 0x0d500B1d8E8eF31E21C99d1Db9A6444
 - NFTs: `blazar_nft_collections`, `blazar_nft_holder`, `blazar_nft_listings`, unsigned `blazar_build_nft_transfer` / `blazar_build_nft_approve`.
 - Any tool over REST: `GET /v1/tools`, `POST /v1/tools/{name}`.
 
+## Token verdict and wallet risk (flagship paid tools, Base / Polygon / Ethereum)
+- `blazar_token_verdict {token, chain?, sizeUsd?}` ($0.01): grade A-F, score 0-100, `verdict` go / caution / no-go, `go` boolean, `summary`, up to 5 `reasons[]` and live `metrics` (price, liquidity, 24h volume and txns, age, holders, top-10 and largest-wallet share, buy / sell tax, simulated round-trip loss, sell simulation, owner powers, proxy, LP lock, cross-pool price spread). Real buy + sell simulation at the current block. Typically 1-4 s. REST `GET https://api.blazarforce.net/v1/verdict?token=0x...&chain=base`.
+- `blazar_token_verdict_batch {tokens[1-5], chain?}` ($0.04): one verdict per token; mix chains with `"base:0x..."`. REST `GET /v1/verdict/batch?tokens=base:0x...,ethereum:0x...`.
+- `blazar_wallet_risk {address, chain?, knownAddresses?}` ($0.003): counterparty check before sending, paying or approving: sanctioned / phishing / theft / mixer flags (GoPlus), account type (wallet, contract, EIP-7702 delegated), never-used addresses, burn / zero addresses, known protocol labels, address-poisoning look-alikes of your `knownAddresses`. Returns `verdict`, `go`, `riskScore` 0-100, `reasons[]`. REST `GET /v1/wallet-risk?address=0x...&chain=base`.
+- `blazar_wallet_risk_batch {addresses[1-20], chain?, knownAddresses?}` ($0.02). REST `GET /v1/wallet-risk/batch?addresses=0x...,0x...`.
+- Pay with USDC on Base (eip155:8453) or Polygon (eip155:137); same payTo. Heuristics, not guarantees.
+
 ## Pre-trade checks (any EVM token: Polygon, Base, Ethereum)
 One call before you buy: `blazar_pretrade_check {token, chain?, sizeUsd?}` returns `verdict` go / caution / no-go, `summary` and `reasons[]`, merging four checks that run in parallel (typically 1-3 s, cached 60 s):
 - `blazar_rug_check`: simulates a sizeUsd buy and selling it back (honeypot), buy/sell/transfer tax, owner powers in bytecode (mint, pause, blacklist, fee setters), owner renounced, upgradeable proxy.
@@ -47,21 +54,25 @@ Tag a BlazarFeeRouter swap with your referrer address so BlazarForce can attribu
 - Attribution only today, read from tx input. Any referrer rewards would be announced separately; nothing changes on-chain.
 
 ## Pay-per-call (x402) on the hosted endpoint
-Most tools are free. 16 heavy tools are pay-per-call in USDC on Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). Each signed payment is single-use and must be for exactly the listed amount (over- and under-payments are refused before any facilitator call). First paid call per wallet is free: send a normal x402 payment; it is verified (valid signature, funded balance) but not settled, once per payer wallet that has never paid (global daily cap). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
+Most tools are free. 20 heavy tools are pay-per-call in USDC on Base or Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). Each signed payment is single-use and must be for exactly the listed amount (over- and under-payments are refused before any facilitator call). First paid call per wallet is free: send a normal x402 payment; it is verified (valid signature, funded balance) but not settled, once per payer wallet that has never paid (global daily cap). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
 - Pricing (machine-readable): https://api.blazarforce.net/x402
 - Always free: discovery, prices, pools, token lists, quotes and every swap / tx build (blazar_quote, blazar_build_swap, blazar_check_limit, blazar_any_quote, blazar_build_any_swap), referrer leaderboard, gas, tx status, staking, trading-rewards status and claims, NFTs, deploy templates, decode, batch, revoke.
-- Paid: blazar_trading_rewards_preview $0.005 · blazar_pretrade_check $0.003 · blazar_compare_venues $0.003 · blazar_rug_check $0.002 · blazar_insider_check $0.002 · blazar_trade_cost $0.002 · blazar_plan_twap $0.002 · blazar_token_safety $0.002 · blazar_allowances $0.002 · blazar_recent_events $0.002 · blazar_earn_strategies $0.002 · blazar_rank_earning $0.002 · blazar_liquidity_check $0.001 · blazar_launch_screen $0.001 · blazar_portfolio $0.0005 · blazar_simulate_tx $0.0005
+- Paid: blazar_token_verdict_batch $0.04 · blazar_wallet_risk_batch $0.02 · blazar_token_verdict $0.01 · blazar_trading_rewards_preview $0.005 · blazar_pretrade_check $0.003 · blazar_compare_venues $0.003 · blazar_rug_check $0.002 · blazar_insider_check $0.002 · blazar_trade_cost $0.002 · blazar_plan_twap $0.002 · blazar_token_safety $0.002 · blazar_allowances $0.002 · blazar_recent_events $0.002 · blazar_earn_strategies $0.002 · blazar_rank_earning $0.002 · blazar_liquidity_check $0.001 · blazar_launch_screen $0.001 · blazar_portfolio $0.0005 · blazar_simulate_tx $0.0005
 - REST: over the allowance you get HTTP 402 with a PAYMENT-REQUIRED header. Retry with PAYMENT-SIGNATURE (any x402 v2 client, e.g. @x402/fetch). Receipt (tx hash) in PAYMENT-RESPONSE. Paying callers get a 600/min limit instead of 60/min.
 - MCP: tools/call returns isError with structuredContent = PaymentRequired. Retry with params._meta["x402/payment"] (the @x402/mcp client does this). Receipt in result._meta["x402/payment-response"].
-- Network eip155:137, USDC 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359, payTo 0x6F47aa396215ab22647dDB3E86b4663DFe11dB14, facilitator https://x402.polygon.technology (gasless for the payer: EIP-3009 transferWithAuthorization).
+- Networks: Base eip155:8453 (USDC 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, facilitator https://facilitator.payai.network) or Polygon eip155:137 (USDC 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359, facilitator https://x402.polygon.technology); payTo 0x6F47aa396215ab22647dDB3E86b4663DFe11dB14 on both; gasless for the payer (EIP-3009 transferWithAuthorization). Every 402 lists both options.
 
-## Tools (49; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
+## Tools (53; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
 - blazar_overview (read)
 - blazar_quote (read)
 - blazar_compare_venues (read)
 - blazar_build_swap (unsigned)
 - blazar_check_limit (read)
 - blazar_trade_cost (read)
+- blazar_token_verdict (read)
+- blazar_token_verdict_batch (read)
+- blazar_wallet_risk (read)
+- blazar_wallet_risk_batch (read)
 - blazar_pretrade_check (read)
 - blazar_rug_check (read)
 - blazar_insider_check (read)

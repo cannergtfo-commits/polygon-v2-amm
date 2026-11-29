@@ -3,7 +3,7 @@
  "description": "Polygon-first DeFi tools for agents: pre-trade go/no-go checks for any EVM token, BZB swaps via BlazarFeeRouter, any-token swaps via KyberSwap/LI.FI/Velora with token-safety checks, wallet portfolio, tx status, gas and approvals audit on Polygon, Base and Ethereum, plus Polygon staking, trading rewards, earning strategies and contract templates. Read-only tools and UNSIGNED transactions; no keys. Discovery card: the agent is reached over MCP (Streamable HTTP) and REST, not A2A messaging.",
  "url": "https://blazarforce.net/agents.html",
  "iconUrl": "https://blazarforce.net/bzb-icon.png",
- "version": "0.7.0",
+ "version": "0.8.0",
  "provider": {
   "organization": "BlazarForce",
   "url": "https://blazarforce.net"
@@ -25,7 +25,7 @@
    },
    {
     "uri": "https://www.x402.org/",
-    "description": "x402 v2 pay-per-call on 11 heavy tools: USDC on Polygon (eip155:137), $0.001-$0.005 per call, 3 free paid-tool calls/min per IP, charged only on success. Pricing: https://api.blazarforce.net/x402",
+    "description": "x402 v2 pay-per-call on 20 heavy tools: USDC on Base (eip155:8453) or Polygon (eip155:137), $0.0005-$0.04 per call, 3 free paid-tool calls/min per IP, charged only on success. Pricing: https://api.blazarforce.net/x402",
     "required": false
    }
   ]
@@ -37,6 +37,41 @@
   "application/json"
  ],
  "skills": [
+  {
+   "id": "token-verdict",
+   "name": "Token verdict (grade A-F, go / no-go)",
+   "description": "One call for any ERC-20 on Base, Polygon or Ethereum: grade A-F, score 0-100, go / caution / no-go, live metrics (price, liquidity, volume, holders, taxes, simulated round trip, owner powers) and short reasons. $0.01 via x402 (USDC on Base or Polygon); batch of 5 for $0.04.",
+   "tags": [
+    "defi",
+    "onchain-data",
+    "security",
+    "token",
+    "base",
+    "polygon",
+    "ethereum"
+   ],
+   "examples": [
+    "Grade this Base token before I buy: 0x...",
+    "Screen these 5 new pools"
+   ]
+  },
+  {
+   "id": "wallet-risk",
+   "name": "Wallet / counterparty risk",
+   "description": "Before sending, paying or approving: sanctions / phishing / theft flags, wallet vs contract vs EIP-7702, never-used and burn addresses, address-poisoning look-alikes of your address book. $0.003 via x402; batch of 20 for $0.02.",
+   "tags": [
+    "wallets",
+    "security",
+    "compliance",
+    "base",
+    "polygon",
+    "ethereum"
+   ],
+   "examples": [
+    "Is it safe to send USDC to 0x...?",
+    "Check this payout list for risky addresses"
+   ]
+  },
   {
    "id": "pretrade-check",
    "name": "Pre-trade check (go / caution / no-go)",

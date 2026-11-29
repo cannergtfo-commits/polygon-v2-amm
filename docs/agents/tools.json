@@ -1,6 +1,6 @@
 {
  "plugin": "Blazar Polygon plugin",
- "version": "0.7.0",
+ "version": "0.8.0",
  "tools": [
   {
    "name": "blazar_overview",
@@ -285,6 +285,176 @@
      "tokenIn",
      "tokenOut",
      "amount"
+    ]
+   }
+  },
+  {
+   "name": "blazar_token_verdict",
+   "kind": "read",
+   "title": "Token verdict: grade A-F + go / no-go (Base, Polygon, Ethereum)",
+   "description": "TOKEN VERDICT, one call ($0.01): grade A-F, score 0-100 and go / caution / no-go for any ERC-20 on Base, Polygon or Ethereum, with key live metrics (price, liquidity, 24h volume and txns, age, holders, top-10 and largest-wallet share, buy / sell tax, simulated round-trip loss, owner powers, proxy, LP lock, cross-pool price spread) and up to 5 short reasons. Runs a real buy AND sell simulation at the current block (honeypot), owner-power scan, insider and liquidity checks in parallel; typically 1-4 s. Use before buying, listing or quoting any token. Read-only.",
+   "rest": {
+    "method": "GET",
+    "path": "/v1/verdict"
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "description": "Token to check: a 0x address on the chosen chain (or a listed symbol)."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     },
+     "sizeUsd": {
+      "description": "Trade size in USD for the buy / sell simulation and slippage. Default 50.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10000
+     }
+    },
+    "required": [
+     "token"
+    ]
+   }
+  },
+  {
+   "name": "blazar_token_verdict_batch",
+   "kind": "read",
+   "title": "Batch token verdicts (1-5 tokens)",
+   "description": "Batch token verdicts: 1-5 tokens in one call ($0.04), each with grade A-F, score, go / caution / no-go, summary, reasons and key metrics (same engine as blazar_token_verdict). Mix chains with \"base:0x...\" / \"ethereum:0x...\" entries; one bad token never fails the batch. Use to screen a watchlist or a set of new pools.",
+   "rest": {
+    "method": "GET",
+    "path": "/v1/verdict/batch"
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "tokens": {
+      "minItems": 1,
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 52
+      },
+      "description": "1-5 tokens: 0x addresses or listed symbols; prefix \"base:\" / \"ethereum:\" / \"polygon:\" to pick a chain per entry. GET: comma-separated."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     },
+     "sizeUsd": {
+      "description": "Trade size in USD for the simulations. Default 50.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10000
+     }
+    },
+    "required": [
+     "tokens"
+    ]
+   }
+  },
+  {
+   "name": "blazar_wallet_risk",
+   "kind": "read",
+   "title": "Wallet / counterparty risk (sanctions, phishing, poisoning)",
+   "description": "Wallet / counterparty risk check ($0.003) before sending funds, paying, or approving a spender, on Base, Polygon or Ethereum: malicious-address flags (sanctioned / OFAC, phishing, stealing attacks, mixers, honeypot deployers; GoPlus), account type (plain wallet, smart contract, EIP-7702 delegated EOA), activity (sent txs, balance; never-used addresses flagged), burn / zero / precompile addresses, known protocol labels, and address-poisoning look-alikes against your own knownAddresses. Returns verdict go / caution / no-go, riskScore 0-100 and reasons. Read-only.",
+   "rest": {
+    "method": "GET",
+    "path": "/v1/wallet-risk"
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "address": {
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$",
+      "description": "Address to check (recipient, counterparty or spender)."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     },
+     "knownAddresses": {
+      "description": "Your own address book: flags look-alike (address-poisoning) addresses. GET: comma-separated.",
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$"
+      }
+     }
+    },
+    "required": [
+     "address"
+    ]
+   }
+  },
+  {
+   "name": "blazar_wallet_risk_batch",
+   "kind": "read",
+   "title": "Batch wallet risk (1-20 addresses)",
+   "description": "Batch wallet / counterparty risk: 1-20 addresses in one call ($0.02), each with verdict go / caution / no-go, riskScore, grade, account type, label and reasons (same checks as blazar_wallet_risk, incl. address-poisoning look-alikes against knownAddresses). Use to screen a payout list, an allowlist or a set of counterparties.",
+   "rest": {
+    "method": "GET",
+    "path": "/v1/wallet-risk/batch"
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "addresses": {
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$"
+      },
+      "description": "1-20 addresses. GET: comma-separated."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     },
+     "knownAddresses": {
+      "description": "Your own address book, for look-alike detection. GET: comma-separated.",
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$"
+      }
+     }
+    },
+    "required": [
+     "addresses"
     ]
    }
   },

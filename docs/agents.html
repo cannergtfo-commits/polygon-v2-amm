@@ -152,6 +152,8 @@
       <div class="cap"><b>Wallet</b><p>Portfolio in USD, tx status with revert reasons, gas costs, and an approvals audit with revokes, on all three chains.</p><code>blazar_portfolio · blazar_tx_status · blazar_allowances</code></div>
       <div class="cap"><b>Stake</b><p>BZB staking and multi-reward staking v2: live APR, positions, stake and exit builds.</p><code>blazar_staking_info · blazar_build_stake</code></div>
       <div class="cap"><b>Rewards</b><p>Daily trading rewards. Every fee-router trade counts toward the leaderboard.</p><code>blazar_daily_rewards · blazar_build_claim</code></div>
+      <div class="cap"><b>Token verdict</b><p>Grade any token A-F with go, caution or no-go and live metrics: price, liquidity, volume, holders, taxes, a simulated buy and sell, owner powers. Base, Polygon and Ethereum; batch of 5.</p><code>blazar_token_verdict · blazar_token_verdict_batch</code></div>
+      <div class="cap"><b>Wallet risk</b><p>Before you pay or approve: sanctions, phishing and theft flags, wallet or contract, never-used and burn addresses, address-poisoning look-alikes. Batch of 20.</p><code>blazar_wallet_risk · blazar_wallet_risk_batch</code></div>
       <div class="cap"><b>Pre-trade check</b><p>One verdict before you buy any EVM token: go, caution or no-go, with reasons. Honeypot and tax simulation, owner powers, dev wallets, LP lock, slippage, launch fade.</p><code>blazar_pretrade_check · blazar_rug_check · blazar_liquidity_check</code></div>
       <div class="cap"><b>Earn</b><p>Ranked earning options from live reads, with dead rewards flagged.</p><code>blazar_rank_earning · blazar_earn_strategies</code></div>
       <div class="cap"><b>NFTs</b><p>Collections, holders and listings, plus transfer and approve builds.</p><code>blazar_nft_collections · blazar_nft_holder</code></div>
@@ -161,8 +163,8 @@
     <section class="panel pricing" id="pricing">
       <h3>Pricing</h3>
       <p>Free: discovery, prices, pools, quotes and every swap and tx build (<code class="mono">blazar_quote</code>, <code class="mono">blazar_build_swap</code>, <code class="mono">blazar_any_quote</code>, <code class="mono">blazar_build_any_swap</code>), gas, tx status, staking, rewards, NFTs and deploy templates.</p>
-      <p>Pay-per-call on the hosted endpoint after 3 free calls per minute per IP, in USDC on Polygon via <a href="https://www.x402.org/">x402</a>. Charged only when the tool succeeds. Your wallet's first paid call is free. No account or API key; any x402 wallet pays gaslessly.</p>
-      <p><code>blazar_trading_rewards_preview $0.005 · blazar_pretrade_check · blazar_compare_venues $0.003 · blazar_rug_check · blazar_insider_check · blazar_trade_cost · blazar_plan_twap · blazar_token_safety · blazar_allowances · blazar_recent_events · blazar_earn_strategies · blazar_rank_earning $0.002 · blazar_liquidity_check · blazar_launch_screen $0.001 · blazar_portfolio · blazar_simulate_tx $0.0005</code></p>
+      <p>Pay-per-call on the hosted endpoint after 3 free calls per minute per IP, in USDC on Base or Polygon via <a href="https://www.x402.org/">x402</a>. Charged only when the tool succeeds. Your wallet's first paid call is free. No account or API key; any x402 wallet pays gaslessly.</p>
+      <p><code>blazar_token_verdict_batch $0.04 · blazar_wallet_risk_batch $0.02 · blazar_token_verdict $0.01 · blazar_trading_rewards_preview $0.005 · blazar_pretrade_check · blazar_compare_venues · blazar_wallet_risk $0.003 · blazar_rug_check · blazar_insider_check · blazar_trade_cost · blazar_plan_twap · blazar_token_safety · blazar_allowances · blazar_recent_events · blazar_earn_strategies · blazar_rank_earning $0.002 · blazar_liquidity_check · blazar_launch_screen $0.001 · blazar_portfolio · blazar_simulate_tx $0.0005</code></p>
       <p class="note">Machine-readable pricing: <a href="https://api.blazarforce.net/x402">api.blazarforce.net/x402</a>. The local npm server is always free.</p>
     </section>
 
@@ -249,7 +251,7 @@ claude mcp add blazar-polygon -- npx -y blazar-polygon-plugin</pre><button class
       <a href="https://www.npmjs.com/package/blazar-polygon-plugin">npm</a>
       <a href="https://registry.modelcontextprotocol.io/v0/servers?search=net.blazarforce">MCP Registry</a>
       <a href="#pricing">pricing</a>
-      <span>v0.7.0</span>
+      <span>v0.8.0</span>
     </footer>
   </main>
 
