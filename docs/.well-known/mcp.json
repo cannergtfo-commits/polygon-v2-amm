@@ -384,7 +384,7 @@
    "registryType": "npm",
    "registryBaseUrl": "https://registry.npmjs.org",
    "identifier": "blazar-polygon-plugin",
-   "version": "0.5.2",
+   "version": "0.7.0",
    "transport": {
     "type": "stdio"
    }
