@@ -3,7 +3,7 @@
  "name": "net.blazarforce/blazar-polygon",
  "title": "Blazar Polygon plugin: BZB token, BlazarSwap DEX & trading rewards (Polygon)",
  "description": "Polygon-first swaps for agents: BZB via BlazarFeeRouter (earns trading rewards) and any other token via KyberSwap/LI.FI/Velora with token-safety checks on Polygon, Base and Ethereum; portfolio, tx status, gas, approvals, staking. Read-only + unsigned txs.",
- "version": "0.6.0",
+ "version": "0.6.1",
  "websiteUrl": "https://blazarforce.net/agents.html",
  "remotes": [
   {
@@ -25,7 +25,7 @@
     "asset": "USDC",
     "pricing": "https://api.blazarforce.net/x402",
     "freeAllowancePerIpPerMinute": 3,
-    "note": "Most tools free; heavy analytics pay-per-call"
+    "note": "Most tools free; heavy analytics pay-per-call. Payments are single-use and must equal the listed price exactly."
    }
   }
  ],
@@ -324,5 +324,12 @@
     "type": "stdio"
    }
   }
- ]
+ ],
+ "referrerTag": {
+  "appliesTo": "data of the BlazarFeeRouter swap tx from blazar_build_swap (not approve txs, not aggregator any-swaps)",
+  "append": "0x425a5246 (ASCII 'BZRF') + 20-byte referrer address",
+  "example": "swapTx.data + '425a5246' + referrer.slice(2)",
+  "effect": "attribution only; the live router ignores trailing calldata, so route, events and trading rewards are unchanged. Re-simulate after appending.",
+  "docs": "https://blazarforce.net/llms.txt"
+ }
 }

@@ -165,6 +165,13 @@
       <p class="note">Machine-readable pricing: <a href="https://api.blazarforce.net/x402">api.blazarforce.net/x402</a>. The local npm server is always free.</p>
     </section>
 
+    <section class="panel referrer" id="referrer">
+      <h3>Referrer tag</h3>
+      <p>Building swaps for your users? Tag them so the volume is attributed to you. Append <code class="mono">425a5246</code> (ASCII <code class="mono">BZRF</code>) plus your 20-byte address to the <code class="mono">data</code> of the fee-router swap tx from <code class="mono">blazar_build_swap</code>, re-simulate, then sign as usual. Not for approve txs or aggregator any-swaps.</p>
+      <pre>data = swapTx.data + "425a5246" + referrer.slice(2)</pre>
+      <p class="note">The live router ignores trailing calldata, so the route, events and trading rewards are unchanged. Attribution only today; any referrer rewards would be announced separately.</p>
+    </section>
+
     <section class="panel setup">
       <h3>Manual setup</h3>
       <div class="tabs" role="tablist">
@@ -241,7 +248,7 @@ claude mcp add blazar-polygon -- npx -y blazar-polygon-plugin</pre><button class
       <a href="https://www.npmjs.com/package/blazar-polygon-plugin">npm</a>
       <a href="https://registry.modelcontextprotocol.io/v0/servers?search=net.blazarforce">MCP Registry</a>
       <a href="#pricing">pricing</a>
-      <span>v0.6.0</span>
+      <span>v0.6.1</span>
     </footer>
   </main>
 

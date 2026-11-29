@@ -28,8 +28,15 @@ Key facts: chain 137, native POL, wrapped WPOL 0x0d500B1d8E8eF31E21C99d1Db9A6444
 - NFTs: `blazar_nft_collections`, `blazar_nft_holder`, `blazar_nft_listings`, unsigned `blazar_build_nft_transfer` / `blazar_build_nft_approve`.
 - Any tool over REST: `GET /v1/tools`, `POST /v1/tools/{name}`.
 
+## Referrer tag (optional swap attribution)
+Tag a BlazarFeeRouter swap with your referrer address so BlazarForce can attribute the volume to you:
+- Append 24 bytes to the `data` of the swap tx from `blazar_build_swap` (the router swap only; not approve txs, not `blazar_build_any_swap` aggregator txs): the ASCII magic "BZRF" (0x425a5246) followed by your 20-byte address.
+- Example: `data = swapTx.data + "425a5246" + referrer.slice(2).toLowerCase()`
+- The live router ignores trailing calldata (fork-tested on real swaps): same route, same events, same trading-rewards scoring. Re-simulate after appending, then sign as usual.
+- Attribution only today, read from tx input. Any referrer rewards would be announced separately; nothing changes on-chain.
+
 ## Pay-per-call (x402) on the hosted endpoint
-Most tools are free. 11 heavy tools are pay-per-call in USDC on Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
+Most tools are free. 11 heavy tools are pay-per-call in USDC on Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). Each signed payment is single-use and must be for exactly the listed amount (over- and under-payments are refused before any facilitator call). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
 - Pricing (machine-readable): https://api.blazarforce.net/x402
 - Always free: discovery, prices, pools, token lists, quotes and every swap / tx build (blazar_quote, blazar_build_swap, blazar_check_limit, blazar_any_quote, blazar_build_any_swap), gas, tx status, staking, trading-rewards status and claims, NFTs, deploy templates, decode, batch, revoke.
 - Paid: blazar_trading_rewards_preview $0.005 · blazar_compare_venues $0.003 · blazar_trade_cost $0.002 · blazar_plan_twap $0.002 · blazar_token_safety $0.002 · blazar_allowances $0.002 · blazar_recent_events $0.002 · blazar_earn_strategies $0.002 · blazar_rank_earning $0.002 · blazar_portfolio $0.001 · blazar_simulate_tx $0.001
