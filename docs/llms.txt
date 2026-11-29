@@ -13,6 +13,7 @@ Key facts: chain 137, native POL, wrapped WPOL 0x0d500B1d8E8eF31E21C99d1Db9A6444
 - Grok app: grok.com/connectors -> New Connector -> Custom, paste the MCP URL. xAI API (Responses / xai-sdk): tools entry {"type":"mcp","server_url":"https://api.blazarforce.net/mcp","server_label":"blazar_polygon"} (xai-sdk: mcp(server_url=..., server_label=...)).
 - Local (npm, stdio): npx -y blazar-polygon-plugin
 - Public endpoint = read-only tools + UNSIGNED builds only. No signing tool, no wallet maker.
+- Most tools are free; 11 heavy analytics tools are pay-per-call via x402 (USDC on Polygon) after 3 free calls/min. See "Pay-per-call (x402)" below.
 
 ## Start here
 - MCP tool `blazar_overview` or REST `GET /v1/overview`: what is live, fees, top pools, BZB price, reward status, and which tool to use for what.
@@ -27,12 +28,22 @@ Key facts: chain 137, native POL, wrapped WPOL 0x0d500B1d8E8eF31E21C99d1Db9A6444
 - NFTs: `blazar_nft_collections`, `blazar_nft_holder`, `blazar_nft_listings`, unsigned `blazar_build_nft_transfer` / `blazar_build_nft_approve`.
 - Any tool over REST: `GET /v1/tools`, `POST /v1/tools/{name}`.
 
-## Tools (42; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
+## Pay-per-call (x402) on the hosted endpoint
+Most tools are free. 11 heavy tools are pay-per-call in USDC on Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
+- Pricing (machine-readable): https://api.blazarforce.net/x402
+- Always free: discovery, prices, pools, token lists, quotes and every swap / tx build (blazar_quote, blazar_build_swap, blazar_check_limit, blazar_any_quote, blazar_build_any_swap), gas, tx status, staking, trading-rewards status and claims, NFTs, deploy templates, decode, batch, revoke.
+- Paid: blazar_trading_rewards_preview $0.005 · blazar_compare_venues $0.003 · blazar_trade_cost $0.002 · blazar_plan_twap $0.002 · blazar_token_safety $0.002 · blazar_allowances $0.002 · blazar_recent_events $0.002 · blazar_earn_strategies $0.002 · blazar_rank_earning $0.002 · blazar_portfolio $0.001 · blazar_simulate_tx $0.001
+- REST: over the allowance you get HTTP 402 with a PAYMENT-REQUIRED header. Retry with PAYMENT-SIGNATURE (any x402 v2 client, e.g. @x402/fetch). Receipt (tx hash) in PAYMENT-RESPONSE. Paying callers get a 600/min limit instead of 60/min.
+- MCP: tools/call returns isError with structuredContent = PaymentRequired. Retry with params._meta["x402/payment"] (the @x402/mcp client does this). Receipt in result._meta["x402/payment-response"].
+- Network eip155:137, USDC 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359, payTo 0x6F47aa396215ab22647dDB3E86b4663DFe11dB14, facilitator https://x402.polygon.technology (gasless for the payer: EIP-3009 transferWithAuthorization).
+
+## Tools (43; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
 - blazar_overview (read)
 - blazar_quote (read)
 - blazar_compare_venues (read)
 - blazar_build_swap (unsigned)
 - blazar_check_limit (read)
+- blazar_trade_cost (read)
 - blazar_plan_twap (read)
 - blazar_any_quote (read)
 - blazar_token_safety (read)

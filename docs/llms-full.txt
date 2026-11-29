@@ -19,12 +19,22 @@ Key facts: chain 137, native POL, wrapped WPOL 0x0d500B1d8E8eF31E21C99d1Db9A6444
 - NFTs: `blazar_nft_collections`, `blazar_nft_holder`, `blazar_nft_listings`, unsigned `blazar_build_nft_transfer` / `blazar_build_nft_approve`.
 - Any tool over REST: `GET /v1/tools`, `POST /v1/tools/{name}`.
 
-## Tools (42; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
+## Pay-per-call (x402) on the hosted endpoint
+Most tools are free. 11 heavy tools are pay-per-call in USDC on Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
+- Pricing (machine-readable): https://api.blazarforce.net/x402
+- Always free: discovery, prices, pools, token lists, quotes and every swap / tx build (blazar_quote, blazar_build_swap, blazar_check_limit, blazar_any_quote, blazar_build_any_swap), gas, tx status, staking, trading-rewards status and claims, NFTs, deploy templates, decode, batch, revoke.
+- Paid: blazar_trading_rewards_preview $0.005 · blazar_compare_venues $0.003 · blazar_trade_cost $0.002 · blazar_plan_twap $0.002 · blazar_token_safety $0.002 · blazar_allowances $0.002 · blazar_recent_events $0.002 · blazar_earn_strategies $0.002 · blazar_rank_earning $0.002 · blazar_portfolio $0.001 · blazar_simulate_tx $0.001
+- REST: over the allowance you get HTTP 402 with a PAYMENT-REQUIRED header. Retry with PAYMENT-SIGNATURE (any x402 v2 client, e.g. @x402/fetch). Receipt (tx hash) in PAYMENT-RESPONSE. Paying callers get a 600/min limit instead of 60/min.
+- MCP: tools/call returns isError with structuredContent = PaymentRequired. Retry with params._meta["x402/payment"] (the @x402/mcp client does this). Receipt in result._meta["x402/payment-response"].
+- Network eip155:137, USDC 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359, payTo 0x6F47aa396215ab22647dDB3E86b4663DFe11dB14, facilitator https://x402.polygon.technology (gasless for the payer: EIP-3009 transferWithAuthorization).
+
+## Tools (43; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
 - blazar_overview (read)
 - blazar_quote (read)
 - blazar_compare_venues (read)
 - blazar_build_swap (unsigned)
 - blazar_check_limit (read)
+- blazar_trade_cost (read)
 - blazar_plan_twap (read)
 - blazar_any_quote (read)
 - blazar_token_safety (read)
@@ -96,6 +106,7 @@ Key facts: chain 137, native POL, wrapped WPOL 0x0d500B1d8E8eF31E21C99d1Db9A6444
 - blazar_compare_venues (read): Compare a swap across venues. Compare one swap across venues before trading: the best BlazarFeeRouter route, the best route on each single venue (BlazarSwap, QuickSwap V2, SushiSwap V2) through the fee router and as a direct pool swap, and a ParaSwap reference price (public API, no key).
 - blazar_build_swap (unsigned): Build swap: approve + swap txs, simulated. One call to get everything needed to swap through BlazarFeeRouter: ordered txs[] (exact approve if needed, then swap), a plain-English summary per tx, an eth_call simulation of the swap (as if the approve were mined), the quote used, guards (minAmountOut, 3-minute deadline) and warnings[].
 - blazar_check_limit (read): Limit-order check (dry run). Off-chain limit-order check for a bot: is the executable BlazarFeeRouter price for this size (after fees and impact) at or above limitPrice (tokenOut per 1 tokenIn)? Returns triggered, gapBps and the exact blazar_build_swap args to use.
+- blazar_trade_cost (read): Pre-trade cost gate (round trip, dry run). Pre-trade cost gate for bots (read-only): prices a full round trip (tokenIn -> tokenOut -> back) through BlazarFeeRouter at the live Polygon gas price (gas station v2, RPC fallback).
 - blazar_plan_twap (read): TWAP plan (dry run). Dry-run TWAP planner: splits a swap into N slices every intervalSeconds and compares with one swap now (impact per slice, estimated gain in bps, schedule with min-out per slice).
 - blazar_any_quote (read): Quote any token pair (Polygon, Base, Ethereum; aggregator). Quote ANY token pair on Polygon (default), Base or Ethereum (chain param; symbol from the chain's curated or KyberSwap verified list, or any 0x address) through KyberSwap and LI.FI (same-chain only, compared; best output wins), with Velora (ParaSwap) as automatic fallback.
 - blazar_token_safety (read): Token safety check (honeypot, tax, verified list). Check a token on Polygon (default), Base or Ethereum (chain param) before trading it: verified-list status (curated list, KyberSwap verified list), KyberSwap honeypot / fee-on-transfer flags, EIP-1967 upgradeable proxy, a simulated transfer that measures the real transfer tax, and for unknown tokens a simulated SELL back to USDC that catches blocked-sell honeypots.
@@ -136,6 +147,7 @@ Key facts: chain 137, native POL, wrapped WPOL 0x0d500B1d8E8eF31E21C99d1Db9A6444
 
 # MCP connect
 Hosted endpoint (Streamable HTTP, no key, read-only + unsigned builds): https://api.blazarforce.net/mcp
+Most tools are free; 11 heavy analytics tools are pay-per-call via x402 after 3 free calls/min (see "Pay-per-call (x402)" above). The local npm server is always free.
 
 Cursor / Claude Desktop / any client:
 ```json
@@ -186,6 +198,7 @@ REST base URL: https://api.blazarforce.net
 - GET /v1/wallet: Why wallets are local only
 - GET /v1/venues/compare: Compare a swap across venues
 - GET /v1/bots/limit: Limit-order check (dry run)
+- GET /v1/bots/trade-cost: Pre-trade cost gate (round trip, dry run)
 - GET /v1/bots/twap: TWAP plan (dry run)
 - GET /v1/any/quote: Quote any token pair (Polygon, Base, Ethereum; aggregator)
 - GET /v1/tokens/safety: Token safety check (honeypot, tax, verified list)
@@ -245,6 +258,7 @@ Every error is {code, error, hint, retryable, retryAfterMs?, docs}. Retry only w
 - AGGREGATOR_UNAVAILABLE: retryable after 3000 ms. Neither KyberSwap nor Velora returned a usable route right now. Retry shortly. For BZB use blazar_quote / blazar_build_swap, which read pools onchain.
 - INTERNAL: retryable after 1000 ms. Unexpected error, usually a public RPC timing out or rate-limiting. Retry once. If it repeats, set BLAZAR_RPC_URLS (local server) or slow down.
 - UPSTREAM: retryable after 2000 ms. An upstream API failed. Retry shortly.
+- GAS_UNAVAILABLE: retryable after 30000 ms. Could not read the Polygon base fee from the gas station or the RPC. Retry in a minute.
 - TX_PENDING: retryable after 4000 ms. The transaction is known but not mined yet. Poll blazar_tx_status again after retryAfterMs. Do not re-send.
 - TX_NOT_FOUND: retryable after 5000 ms. The RPC does not know this hash (not broadcast, dropped, or not propagated yet). Poll again. Before re-sending anything, compare the latest and pending nonce (pass from).
 - SLIPPAGE_EXCEEDED: retryable (re-quote / rebuild). Price moved past the minimum output. Re-quote and rebuild; trade smaller or raise slippageBps (max 300).
@@ -284,6 +298,7 @@ Every error is {code, error, hint, retryable, retryAfterMs?, docs}. Retry only w
 - SECRET_REJECTED: not retryable. The request contained something that looks like a private key or seed. Never send keys. Treat that key as compromised.
 - LOCAL_ONLY: not retryable. Wallets are only created on the agent's own machine. Use the SDK or the opt-in local tool.
 - NOT_FOUND: not retryable. Unknown route. MCP: POST /mcp. REST: GET /v1/tools.
+- SAME_ASSET: not retryable. POL and WPOL are the same asset; wrapping is not a trade. Pick a different tokenOut.
 - NO_ROUTE: not retryable. No route between these tokens on the allowed venues. Try a hop token (WPOL, USDC) or blazar_any_quote for non-BZB pairs.
 - INSUFFICIENT_LIQUIDITY: not retryable. Price impact is above the cap. Trade smaller (see sizing) or raise maxPriceImpactBps.
 - PRICE_IMPACT_TOO_HIGH: not retryable. Aggregator route loses more USD value than maxPriceImpactBps. Trade smaller or raise maxPriceImpactBps.
@@ -354,7 +369,7 @@ export const character = { name: "Trader", plugins: [blazarPolygonPlugin()] };
 import { AgentKit } from "@coinbase/agentkit";
 import { blazarPolygonActionProvider } from "@blazarforce/blazar-polygon-agentkit";
 const kit = await AgentKit.from({ walletProvider, actionProviders: [blazarPolygonActionProvider()] });
-// same 40 tools as MCP; from/account default to the AgentKit wallet
+// same 41 tools as MCP; from/account default to the AgentKit wallet
 ```
 
 # Real example outputs (Polygon mainnet)
@@ -532,6 +547,7 @@ Use the `blazar-polygon` MCP server (Blazar Polygon plugin) when it is connected
 | Check a tx from elsewhere | `blazar_decode_tx`, `blazar_simulate_tx` | `POST /v1/tx/decode`, `/v1/tx/simulate` |
 | Is this the best price? | `blazar_compare_venues` | `GET /v1/venues/compare` |
 | Limit order / TWAP (dry run) | `blazar_check_limit`, `blazar_plan_twap` | `GET /v1/bots/limit`, `GET /v1/bots/twap` |
+| Pre-trade cost gate (round trip at live gas; go only if expected move >= 2x break-even) | `blazar_trade_cost` | `GET /v1/bots/trade-cost` |
 | Watch swaps and pool prices | `blazar_recent_events` | `GET /v1/events` |
 | Trading-rewards rank (estimate) | `blazar_trading_rewards_preview` | `GET /v1/rewards/preview` |
 | Rank earning options, flag dead rewards | `blazar_rank_earning` | `GET /v1/earn/rank` |

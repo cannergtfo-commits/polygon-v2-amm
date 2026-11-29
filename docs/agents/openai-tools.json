@@ -208,6 +208,63 @@
  {
   "type": "function",
   "function": {
+   "name": "blazar_trade_cost",
+   "description": "Pre-trade cost gate for bots (read-only): prices a full round trip (tokenIn -> tokenOut -> back) through BlazarFeeRouter at the live Polygon gas price (gas station v2, RPC fallback). Returns gas %, pool + wrapper fees + impact %, roundTripCostPct, breakEvenMovePct, and go=true only when expectedMovePct >= gateMultiple (default 2) x break-even. Also cheapBaseFeeGwei (gas <= 0.5% of notional). Never sends anything. Polygon only (chain 137).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "tokenIn": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "description": "Token to sell: symbol (POL, WPOL, BZB, USDC, USDT, WETH, WBTC) or its listed 0x address (see blazar_tokens). \"POL\" is the native gas token; WPOL is the ERC-20."
+     },
+     "tokenOut": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "description": "Token to buy: symbol (POL, WPOL, BZB, USDC, USDT, WETH, WBTC) or its listed 0x address. Choose \"POL\" to receive native POL (auto-unwrapped)."
+     },
+     "amount": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d+(\\.\\d+)?$",
+      "description": "Amount of tokenIn in HUMAN units, not wei: \"1.5\" = 1.5 POL, \"250\" = 250 BZB. Set amountIsBaseUnits=true to pass wei/base units instead."
+     },
+     "amountIsBaseUnits": {
+      "description": "If true, amount is in base units (wei for 18-decimal tokens; 6 decimals for USDC). Default false.",
+      "type": "boolean"
+     },
+     "expectedMovePct": {
+      "description": "Your expected favorable move in %, e.g. 3.5. go is true only when it is >= gateMultiple x the break-even move.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+     },
+     "gateMultiple": {
+      "description": "Required multiple of break-even, default 2.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10
+     },
+     "approvals": {
+      "description": "Approve txs needed before the first leg (adds ~60k gas each). Default 0.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+     }
+    },
+    "required": [
+     "tokenIn",
+     "tokenOut",
+     "amount"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
    "name": "blazar_plan_twap",
    "description": "Dry-run TWAP planner: splits a swap into N slices every intervalSeconds and compares with one swap now (impact per slice, estimated gain in bps, schedule with min-out per slice). Never sends anything; build each slice with blazar_build_swap when it is due. Polygon only (chain 137).",
    "parameters": {
@@ -920,7 +977,7 @@
   "type": "function",
   "function": {
    "name": "blazar_staking_v2_info",
-   "description": "BlazarMultiRewardStaking (staking v2: stake BZB, earn up to 5 reward tokens, no lock). Live at 0x4222bFF08cc9D42cd3311033a4882314DfE19615. One call returns status/alerts first, minStake, totalStaked, every reward token with per-second rate, next-24h and next-7d emission from the run curves, APR (token-denominated or Chainlink USD when available), run schedule, and optionally one account's stake, share and claimable rewards. Use before blazar_build_staking_v2. Polygon only (chain 137).",
+   "description": "BlazarMultiRewardStaking (staking v2: stake BZB, earn up to 5 reward tokens, no lock). NOT DEPLOYED YET: returns NOT_DEPLOYED until it has an address. When live, one call returns status/alerts first, minStake, totalStaked, every reward token with per-second rate, next-24h and next-7d emission from the run curves, APR (token-denominated or Chainlink USD when available), run schedule, and optionally one account's stake, share and claimable rewards. Use before blazar_build_staking_v2. Polygon only (chain 137).",
    "parameters": {
     "type": "object",
     "properties": {
@@ -937,7 +994,7 @@
   "type": "function",
   "function": {
    "name": "blazar_build_staking_v2",
-   "description": "One call for staking v2: ordered txs[] for stake (exact approve + stake), withdraw, claimAll, claimMany (defaults to only tokens with rewards), exit or emergencyWithdraw, each with a summary, a simulation, warnings, and a gas limit. withdraw / exit / emergencyWithdraw / claimAll carry gas = max(estimateGas x 1.25, 1.1M) because a cold exit can use ~885k. Returns UNSIGNED txs. Polygon only (chain 137).",
+   "description": "One call for staking v2 (NOT DEPLOYED YET): ordered txs[] for stake (exact approve + stake), withdraw, claimAll, claimMany (defaults to only tokens with rewards), exit or emergencyWithdraw, each with a summary, a simulation, warnings, and a gas limit. withdraw / exit / emergencyWithdraw / claimAll carry gas = max(estimateGas x 1.25, 1.1M) because a cold exit can use ~885k. Returns UNSIGNED txs. Polygon only (chain 137).",
    "parameters": {
     "type": "object",
     "properties": {

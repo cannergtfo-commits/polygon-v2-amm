@@ -20,6 +20,7 @@ Use the `blazar-polygon` MCP server (Blazar Polygon plugin) when it is connected
 | Check a tx from elsewhere | `blazar_decode_tx`, `blazar_simulate_tx` | `POST /v1/tx/decode`, `/v1/tx/simulate` |
 | Is this the best price? | `blazar_compare_venues` | `GET /v1/venues/compare` |
 | Limit order / TWAP (dry run) | `blazar_check_limit`, `blazar_plan_twap` | `GET /v1/bots/limit`, `GET /v1/bots/twap` |
+| Pre-trade cost gate (round trip at live gas; go only if expected move >= 2x break-even) | `blazar_trade_cost` | `GET /v1/bots/trade-cost` |
 | Watch swaps and pool prices | `blazar_recent_events` | `GET /v1/events` |
 | Trading-rewards rank (estimate) | `blazar_trading_rewards_preview` | `GET /v1/rewards/preview` |
 | Rank earning options, flag dead rewards | `blazar_rank_earning` | `GET /v1/earn/rank` |

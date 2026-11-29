@@ -3,7 +3,7 @@
  "description": "Polygon-first DeFi tools for agents: BZB swaps via BlazarFeeRouter, any-token swaps via KyberSwap/LI.FI/Velora with token-safety checks, wallet portfolio, tx status, gas and approvals audit on Polygon, Base and Ethereum, plus Polygon staking, trading rewards, earning strategies and contract templates. Read-only tools and UNSIGNED transactions; no keys. Discovery card: the agent is reached over MCP (Streamable HTTP) and REST, not A2A messaging.",
  "url": "https://blazarforce.net/agents.html",
  "iconUrl": "https://blazarforce.net/bzb-icon.png",
- "version": "0.5.2",
+ "version": "0.6.0",
  "provider": {
   "organization": "BlazarForce",
   "url": "https://blazarforce.net"
@@ -21,6 +21,11 @@
    {
     "uri": "https://spec.openapis.org/oas/v3.1.0",
     "description": "REST API: https://api.blazarforce.net (OpenAPI at https://blazarforce.net/openapi.json)",
+    "required": false
+   },
+   {
+    "uri": "https://www.x402.org/",
+    "description": "x402 v2 pay-per-call on 11 heavy tools: USDC on Polygon (eip155:137), $0.001-$0.005 per call, 3 free paid-tool calls/min per IP, charged only on success. Pricing: https://api.blazarforce.net/x402",
     "required": false
    }
   ]
@@ -146,6 +151,21 @@
    "description": "Collections, holders, listings, unsigned transfer/approve",
    "tags": [
     "nft"
+   ]
+  },
+  {
+   "id": "paid-analytics",
+   "name": "Pay-per-call DeFi analytics (x402)",
+   "description": "Best-execution venue comparison, round-trip trade-cost gate, token scam check, approval audit, event scans, rewards leaderboard, earning ranks. Pay per call in USDC on Polygon with any x402 wallet; no account or API key. Pricing: https://api.blazarforce.net/x402",
+   "tags": [
+    "x402",
+    "defi",
+    "polygon",
+    "analytics"
+   ],
+   "examples": [
+    "Is this the best price for 500 USDC -> BZB?",
+    "What will a 20 POL round trip cost me right now?"
    ]
   }
  ],

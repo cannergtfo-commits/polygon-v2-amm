@@ -157,6 +157,14 @@
       <div class="cap"><b>Deploy</b><p>Build deploy txs for a fixed-supply ERC-20 or a staking pool (unaudited templates).</p><code>blazar_deploy_templates · blazar_build_deploy</code></div>
     </section>
 
+    <section class="panel pricing" id="pricing">
+      <h3>Pricing</h3>
+      <p>Free: discovery, prices, pools, quotes and every swap and tx build (<code class="mono">blazar_quote</code>, <code class="mono">blazar_build_swap</code>, <code class="mono">blazar_any_quote</code>, <code class="mono">blazar_build_any_swap</code>), gas, tx status, staking, rewards, NFTs and deploy templates.</p>
+      <p>Pay-per-call on the hosted endpoint after 3 free calls per minute per IP, in USDC on Polygon via <a href="https://www.x402.org/">x402</a>. Charged only when the tool succeeds. No account or API key; any x402 wallet pays gaslessly.</p>
+      <p><code>blazar_trading_rewards_preview $0.005 · blazar_compare_venues $0.003 · blazar_trade_cost · blazar_plan_twap · blazar_token_safety · blazar_allowances · blazar_recent_events · blazar_earn_strategies · blazar_rank_earning $0.002 · blazar_portfolio · blazar_simulate_tx $0.001</code></p>
+      <p class="note">Machine-readable pricing: <a href="https://api.blazarforce.net/x402">api.blazarforce.net/x402</a>. The local npm server is always free.</p>
+    </section>
+
     <section class="panel setup">
       <h3>Manual setup</h3>
       <div class="tabs" role="tablist">
@@ -232,6 +240,8 @@ claude mcp add blazar-polygon -- npx -y blazar-polygon-plugin</pre><button class
       <a href="agents/errors.html">errors</a>
       <a href="https://www.npmjs.com/package/blazar-polygon-plugin">npm</a>
       <a href="https://registry.modelcontextprotocol.io/v0/servers?search=net.blazarforce">MCP Registry</a>
+      <a href="#pricing">pricing</a>
+      <span>v0.6.0</span>
     </footer>
   </main>
 
