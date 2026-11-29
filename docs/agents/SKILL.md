@@ -21,6 +21,8 @@ Use the `blazar-polygon` MCP server (Blazar Polygon plugin) when it is connected
 | Is this the best price? | `blazar_compare_venues` | `GET /v1/venues/compare` |
 | Limit order / TWAP (dry run) | `blazar_check_limit`, `blazar_plan_twap` | `GET /v1/bots/limit`, `GET /v1/bots/twap` |
 | Pre-trade cost gate (round trip at live gas; go only if expected move >= 2x break-even) | `blazar_trade_cost` | `GET /v1/bots/trade-cost` |
+| Should I buy this token? One verdict: go / caution / no-go (any EVM token) | `blazar_pretrade_check` (or `blazar_rug_check`, `blazar_insider_check`, `blazar_liquidity_check`, `blazar_launch_screen`) | `GET /v1/pretrade`, `/v1/pretrade/rug`, `/insiders`, `/liquidity`, `/launch` |
+| Referrer attribution and weekly leaderboard | `blazar_build_swap` with `referrer`, `blazar_referrer_leaderboard` | `GET /v1/referrers` |
 | Watch swaps and pool prices | `blazar_recent_events` | `GET /v1/events` |
 | Trading-rewards rank (estimate) | `blazar_trading_rewards_preview` | `GET /v1/rewards/preview` |
 | Rank earning options, flag dead rewards | `blazar_rank_earning` | `GET /v1/earn/rank` |

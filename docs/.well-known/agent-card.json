@@ -1,9 +1,9 @@
 {
  "name": "Blazar Polygon plugin",
- "description": "Polygon-first DeFi tools for agents: BZB swaps via BlazarFeeRouter, any-token swaps via KyberSwap/LI.FI/Velora with token-safety checks, wallet portfolio, tx status, gas and approvals audit on Polygon, Base and Ethereum, plus Polygon staking, trading rewards, earning strategies and contract templates. Read-only tools and UNSIGNED transactions; no keys. Discovery card: the agent is reached over MCP (Streamable HTTP) and REST, not A2A messaging.",
+ "description": "Polygon-first DeFi tools for agents: pre-trade go/no-go checks for any EVM token, BZB swaps via BlazarFeeRouter, any-token swaps via KyberSwap/LI.FI/Velora with token-safety checks, wallet portfolio, tx status, gas and approvals audit on Polygon, Base and Ethereum, plus Polygon staking, trading rewards, earning strategies and contract templates. Read-only tools and UNSIGNED transactions; no keys. Discovery card: the agent is reached over MCP (Streamable HTTP) and REST, not A2A messaging.",
  "url": "https://blazarforce.net/agents.html",
  "iconUrl": "https://blazarforce.net/bzb-icon.png",
- "version": "0.6.2",
+ "version": "0.7.0",
  "provider": {
   "organization": "BlazarForce",
   "url": "https://blazarforce.net"
@@ -37,6 +37,24 @@
   "application/json"
  ],
  "skills": [
+  {
+   "id": "pretrade-check",
+   "name": "Pre-trade check (go / caution / no-go)",
+   "description": "One call before buying any EVM token on Polygon, Base or Ethereum: honeypot buy/sell simulation, taxes, owner powers, proxy, dev wallets and recent dev sells, top-10 concentration, LP burned/locked, $50 slippage, launch burst-then-fade. Returns a verdict with reasons. $0.003 via x402 after the free allowance.",
+   "tags": [
+    "defi",
+    "security",
+    "rug-check",
+    "honeypot",
+    "polygon",
+    "base",
+    "ethereum"
+   ],
+   "examples": [
+    "Is 0x... on Base safe to buy for $50?",
+    "Pre-trade check this Polygon token before I ape in"
+   ]
+  },
   {
    "id": "quote-swap",
    "name": "Quote and build BZB swaps",
@@ -166,6 +184,19 @@
    "examples": [
     "Is this the best price for 500 USDC -> BZB?",
     "What will a 20 POL round trip cost me right now?"
+   ]
+  },
+  {
+   "id": "referrers",
+   "name": "Referrer attribution",
+   "description": "Pass referrer to blazar_build_swap to tag swaps; free weekly leaderboard via blazar_referrer_leaderboard.",
+   "tags": [
+    "referral",
+    "polygon"
+   ],
+   "examples": [
+    "Build a POL->BZB swap with my referrer tag",
+    "Show this week's referrer leaderboard"
    ]
   }
  ],

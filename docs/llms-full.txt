@@ -19,29 +19,46 @@ Key facts: chain 137, native POL, wrapped WPOL 0x0d500B1d8E8eF31E21C99d1Db9A6444
 - NFTs: `blazar_nft_collections`, `blazar_nft_holder`, `blazar_nft_listings`, unsigned `blazar_build_nft_transfer` / `blazar_build_nft_approve`.
 - Any tool over REST: `GET /v1/tools`, `POST /v1/tools/{name}`.
 
+## Pre-trade checks (any EVM token: Polygon, Base, Ethereum)
+One call before you buy: `blazar_pretrade_check {token, chain?, sizeUsd?}` returns `verdict` go / caution / no-go, `summary` and `reasons[]`, merging four checks that run in parallel (typically 1-3 s, cached 60 s):
+- `blazar_rug_check`: simulates a sizeUsd buy and selling it back (honeypot), buy/sell/transfer tax, owner powers in bytecode (mint, pause, blacklist, fee setters), owner renounced, upgradeable proxy.
+- `blazar_insider_check`: creator / owner holdings, dev-wallet sells in the last ~6h, top-10 concentration excluding pools, burn and lockers, bundled / sniper buys in the first minute of a new pool.
+- `blazar_liquidity_check`: pool depth, LP burned / in known lockers, price impact of a $50 (or sizeUsd) buy and sell.
+- `blazar_launch_screen`: pool age, distinct buyers (1h), buy/sell ratio, volume acceleration, burst-then-fade (middle 10-min volume block under 0.7x the first).
+- Examples: REST `GET https://api.blazarforce.net/v1/pretrade?token=0x...&chain=base&sizeUsd=50`; MCP `tools/call {"name":"blazar_pretrade_check","arguments":{"token":"0x...","chain":"polygon"}}`.
+- Heuristics, not guarantees. Sources: state-override simulations, on-chain logs, GoPlus and DexScreener (free). Solana is not supported yet.
+
 ## Referrer tag (optional swap attribution)
 Tag a BlazarFeeRouter swap with your referrer address so BlazarForce can attribute the volume to you:
-- Append 24 bytes to the `data` of the swap tx from `blazar_build_swap` (the router swap only; not approve txs, not `blazar_build_any_swap` aggregator txs): the ASCII magic "BZRF" (0x425a5246) followed by your 20-byte address.
+- Easiest: pass `referrer: "0xYourAddress"` to `blazar_build_swap`; the tag is appended and the swap re-simulated for you (see `details.referrer`).
+- Free weekly leaderboard: `blazar_referrer_leaderboard` (REST `GET https://api.blazarforce.net/v1/referrers?days=7`): tagged swaps, USD volume and traders per referrer.
+- Manual: append 24 bytes to the `data` of the swap tx from `blazar_build_swap` (the router swap only; not approve txs, not `blazar_build_any_swap` aggregator txs): the ASCII magic "BZRF" (0x425a5246) followed by your 20-byte address.
 - Example: `data = swapTx.data + "425a5246" + referrer.slice(2).toLowerCase()`
 - The live router ignores trailing calldata (fork-tested on real swaps): same route, same events, same trading-rewards scoring. Re-simulate after appending, then sign as usual.
 - Attribution only today, read from tx input. Any referrer rewards would be announced separately; nothing changes on-chain.
 
 ## Pay-per-call (x402) on the hosted endpoint
-Most tools are free. 11 heavy tools are pay-per-call in USDC on Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). Each signed payment is single-use and must be for exactly the listed amount (over- and under-payments are refused before any facilitator call). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
+Most tools are free. 16 heavy tools are pay-per-call in USDC on Polygon via x402 v2, after a free allowance of 3 paid-tool calls per minute per IP. You are charged only when the tool succeeds (verified first, settled after). Each signed payment is single-use and must be for exactly the listed amount (over- and under-payments are refused before any facilitator call). First paid call per wallet is free: send a normal x402 payment; it is verified (valid signature, funded balance) but not settled, once per payer wallet that has never paid (global daily cap). No account or API key. The local npm server (npx blazar-polygon-plugin) is always free.
 - Pricing (machine-readable): https://api.blazarforce.net/x402
-- Always free: discovery, prices, pools, token lists, quotes and every swap / tx build (blazar_quote, blazar_build_swap, blazar_check_limit, blazar_any_quote, blazar_build_any_swap), gas, tx status, staking, trading-rewards status and claims, NFTs, deploy templates, decode, batch, revoke.
-- Paid: blazar_trading_rewards_preview $0.005 · blazar_compare_venues $0.003 · blazar_trade_cost $0.002 · blazar_plan_twap $0.002 · blazar_token_safety $0.002 · blazar_allowances $0.002 · blazar_recent_events $0.002 · blazar_earn_strategies $0.002 · blazar_rank_earning $0.002 · blazar_portfolio $0.001 · blazar_simulate_tx $0.001
+- Always free: discovery, prices, pools, token lists, quotes and every swap / tx build (blazar_quote, blazar_build_swap, blazar_check_limit, blazar_any_quote, blazar_build_any_swap), referrer leaderboard, gas, tx status, staking, trading-rewards status and claims, NFTs, deploy templates, decode, batch, revoke.
+- Paid: blazar_trading_rewards_preview $0.005 · blazar_pretrade_check $0.003 · blazar_compare_venues $0.003 · blazar_rug_check $0.002 · blazar_insider_check $0.002 · blazar_trade_cost $0.002 · blazar_plan_twap $0.002 · blazar_token_safety $0.002 · blazar_allowances $0.002 · blazar_recent_events $0.002 · blazar_earn_strategies $0.002 · blazar_rank_earning $0.002 · blazar_liquidity_check $0.001 · blazar_launch_screen $0.001 · blazar_portfolio $0.0005 · blazar_simulate_tx $0.0005
 - REST: over the allowance you get HTTP 402 with a PAYMENT-REQUIRED header. Retry with PAYMENT-SIGNATURE (any x402 v2 client, e.g. @x402/fetch). Receipt (tx hash) in PAYMENT-RESPONSE. Paying callers get a 600/min limit instead of 60/min.
 - MCP: tools/call returns isError with structuredContent = PaymentRequired. Retry with params._meta["x402/payment"] (the @x402/mcp client does this). Receipt in result._meta["x402/payment-response"].
 - Network eip155:137, USDC 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359, payTo 0x6F47aa396215ab22647dDB3E86b4663DFe11dB14, facilitator https://x402.polygon.technology (gasless for the payer: EIP-3009 transferWithAuthorization).
 
-## Tools (43; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
+## Tools (49; same names in MCP, REST /v1/tools/{name}, SDK and every framework package)
 - blazar_overview (read)
 - blazar_quote (read)
 - blazar_compare_venues (read)
 - blazar_build_swap (unsigned)
 - blazar_check_limit (read)
 - blazar_trade_cost (read)
+- blazar_pretrade_check (read)
+- blazar_rug_check (read)
+- blazar_insider_check (read)
+- blazar_liquidity_check (read)
+- blazar_launch_screen (read)
+- blazar_referrer_leaderboard (read)
 - blazar_plan_twap (read)
 - blazar_any_quote (read)
 - blazar_token_safety (read)
@@ -114,6 +131,12 @@ Most tools are free. 11 heavy tools are pay-per-call in USDC on Polygon via x402
 - blazar_build_swap (unsigned): Build swap: approve + swap txs, simulated. One call to get everything needed to swap through BlazarFeeRouter: ordered txs[] (exact approve if needed, then swap), a plain-English summary per tx, an eth_call simulation of the swap (as if the approve were mined), the quote used, guards (minAmountOut, 3-minute deadline) and warnings[].
 - blazar_check_limit (read): Limit-order check (dry run). Off-chain limit-order check for a bot: is the executable BlazarFeeRouter price for this size (after fees and impact) at or above limitPrice (tokenOut per 1 tokenIn)? Returns triggered, gapBps and the exact blazar_build_swap args to use.
 - blazar_trade_cost (read): Pre-trade cost gate (round trip, dry run). Pre-trade cost gate for bots (read-only): prices a full round trip (tokenIn -> tokenOut -> back) through BlazarFeeRouter at the live Polygon gas price (gas station v2, RPC fallback).
+- blazar_pretrade_check (read): Pre-trade check: go / caution / no-go (any EVM token). ONE-CALL PRE-TRADE CHECK for any EVM token (Polygon default, Base, Ethereum): returns verdict go / caution / no-go with reasons, merging four checks run in parallel: rug risk (buy + sell simulation, taxes, owner powers, proxy, mint / blacklist / pause), insiders (dev holdings, recent dev sells, top-10 concentration, launch snipers), liquidity (LP burned / locked, depth, slippage of a sizeUsd buy and sell) and launch screen (age, buyers, buy/sell ratio, burst-then-fade).
+- blazar_rug_check (read): Rug-risk check (honeypot sim, taxes, owner powers). Rug-risk check for any EVM token: simulates a sizeUsd buy and selling it back (honeypot), buy/sell/transfer tax, owner powers in bytecode (mint, pause, blacklist, fee setters), owner renounced or not, upgradeable proxy, GoPlus flags.
+- blazar_insider_check (read): Dev / insider wallet check. Dev / insider check for any EVM token: creator and owner holdings, dev-wallet sells into pools in the last ~6h, top-10 holder concentration excluding pools, burn and locked, and bundled / sniper buys in the first minute of trading (new pools).
+- blazar_liquidity_check (read): Liquidity check (LP lock, depth, slippage). Liquidity check for any EVM token: pool depth (USD), main-pool LP burned (dead / zero address) and held by known lockers, and the price impact of a sizeUsd (default $50) buy and sell.
+- blazar_launch_screen (read): Fresh-launch screen (buyers, ratio, fade). Fresh-launch screen for any EVM token: pool age, distinct buying wallets in the last hour, buy/sell ratio, volume acceleration vs the 6h average, and burst-then-fade (10-minute volume blocks; the middle block under 0.7x the first is a fade).
+- blazar_referrer_leaderboard (read): Referrer leaderboard (free, weekly). FREE weekly referrer leaderboard: BlazarFeeRouter swaps from the last 7 days (or 1-7) attributed to referrers via the calldata tag that blazar_build_swap appends when you pass referrer.
 - blazar_plan_twap (read): TWAP plan (dry run). Dry-run TWAP planner: splits a swap into N slices every intervalSeconds and compares with one swap now (impact per slice, estimated gain in bps, schedule with min-out per slice).
 - blazar_any_quote (read): Quote any token pair (Polygon, Base, Ethereum; aggregator). Quote ANY token pair on Polygon (default), Base or Ethereum (chain param; symbol from the chain's curated or KyberSwap verified list, or any 0x address) through KyberSwap and LI.FI (same-chain only, compared; best output wins), with Velora (ParaSwap) as automatic fallback.
 - blazar_token_safety (read): Token safety check (honeypot, tax, verified list). Check a token on Polygon (default), Base or Ethereum (chain param) before trading it: verified-list status (curated list, KyberSwap verified list), KyberSwap honeypot / fee-on-transfer flags, EIP-1967 upgradeable proxy, a simulated transfer that measures the real transfer tax, and for unknown tokens a simulated SELL back to USDC that catches blocked-sell honeypots.
@@ -555,6 +578,8 @@ Use the `blazar-polygon` MCP server (Blazar Polygon plugin) when it is connected
 | Is this the best price? | `blazar_compare_venues` | `GET /v1/venues/compare` |
 | Limit order / TWAP (dry run) | `blazar_check_limit`, `blazar_plan_twap` | `GET /v1/bots/limit`, `GET /v1/bots/twap` |
 | Pre-trade cost gate (round trip at live gas; go only if expected move >= 2x break-even) | `blazar_trade_cost` | `GET /v1/bots/trade-cost` |
+| Should I buy this token? One verdict: go / caution / no-go (any EVM token) | `blazar_pretrade_check` (or `blazar_rug_check`, `blazar_insider_check`, `blazar_liquidity_check`, `blazar_launch_screen`) | `GET /v1/pretrade`, `/v1/pretrade/rug`, `/insiders`, `/liquidity`, `/launch` |
+| Referrer attribution and weekly leaderboard | `blazar_build_swap` with `referrer`, `blazar_referrer_leaderboard` | `GET /v1/referrers` |
 | Watch swaps and pool prices | `blazar_recent_events` | `GET /v1/events` |
 | Trading-rewards rank (estimate) | `blazar_trading_rewards_preview` | `GET /v1/rewards/preview` |
 | Rank earning options, flag dead rewards | `blazar_rank_earning` | `GET /v1/earn/rank` |

@@ -152,6 +152,7 @@
       <div class="cap"><b>Wallet</b><p>Portfolio in USD, tx status with revert reasons, gas costs, and an approvals audit with revokes, on all three chains.</p><code>blazar_portfolio · blazar_tx_status · blazar_allowances</code></div>
       <div class="cap"><b>Stake</b><p>BZB staking and multi-reward staking v2: live APR, positions, stake and exit builds.</p><code>blazar_staking_info · blazar_build_stake</code></div>
       <div class="cap"><b>Rewards</b><p>Daily trading rewards. Every fee-router trade counts toward the leaderboard.</p><code>blazar_daily_rewards · blazar_build_claim</code></div>
+      <div class="cap"><b>Pre-trade check</b><p>One verdict before you buy any EVM token: go, caution or no-go, with reasons. Honeypot and tax simulation, owner powers, dev wallets, LP lock, slippage, launch fade.</p><code>blazar_pretrade_check · blazar_rug_check · blazar_liquidity_check</code></div>
       <div class="cap"><b>Earn</b><p>Ranked earning options from live reads, with dead rewards flagged.</p><code>blazar_rank_earning · blazar_earn_strategies</code></div>
       <div class="cap"><b>NFTs</b><p>Collections, holders and listings, plus transfer and approve builds.</p><code>blazar_nft_collections · blazar_nft_holder</code></div>
       <div class="cap"><b>Deploy</b><p>Build deploy txs for a fixed-supply ERC-20 or a staking pool (unaudited templates).</p><code>blazar_deploy_templates · blazar_build_deploy</code></div>
@@ -160,14 +161,14 @@
     <section class="panel pricing" id="pricing">
       <h3>Pricing</h3>
       <p>Free: discovery, prices, pools, quotes and every swap and tx build (<code class="mono">blazar_quote</code>, <code class="mono">blazar_build_swap</code>, <code class="mono">blazar_any_quote</code>, <code class="mono">blazar_build_any_swap</code>), gas, tx status, staking, rewards, NFTs and deploy templates.</p>
-      <p>Pay-per-call on the hosted endpoint after 3 free calls per minute per IP, in USDC on Polygon via <a href="https://www.x402.org/">x402</a>. Charged only when the tool succeeds. No account or API key; any x402 wallet pays gaslessly.</p>
-      <p><code>blazar_trading_rewards_preview $0.005 · blazar_compare_venues $0.003 · blazar_trade_cost · blazar_plan_twap · blazar_token_safety · blazar_allowances · blazar_recent_events · blazar_earn_strategies · blazar_rank_earning $0.002 · blazar_portfolio · blazar_simulate_tx $0.001</code></p>
+      <p>Pay-per-call on the hosted endpoint after 3 free calls per minute per IP, in USDC on Polygon via <a href="https://www.x402.org/">x402</a>. Charged only when the tool succeeds. Your wallet's first paid call is free. No account or API key; any x402 wallet pays gaslessly.</p>
+      <p><code>blazar_trading_rewards_preview $0.005 · blazar_pretrade_check · blazar_compare_venues $0.003 · blazar_rug_check · blazar_insider_check · blazar_trade_cost · blazar_plan_twap · blazar_token_safety · blazar_allowances · blazar_recent_events · blazar_earn_strategies · blazar_rank_earning $0.002 · blazar_liquidity_check · blazar_launch_screen $0.001 · blazar_portfolio · blazar_simulate_tx $0.0005</code></p>
       <p class="note">Machine-readable pricing: <a href="https://api.blazarforce.net/x402">api.blazarforce.net/x402</a>. The local npm server is always free.</p>
     </section>
 
     <section class="panel referrer" id="referrer">
       <h3>Referrer tag</h3>
-      <p>Building swaps for your users? Tag them so the volume is attributed to you. Append <code class="mono">425a5246</code> (ASCII <code class="mono">BZRF</code>) plus your 20-byte address to the <code class="mono">data</code> of the fee-router swap tx from <code class="mono">blazar_build_swap</code>, re-simulate, then sign as usual. Not for approve txs or aggregator any-swaps.</p>
+      <p>Building swaps for your users? Tag them so the volume is attributed to you. Easiest: pass <code class="mono">referrer: "0xYourAddress"</code> to <code class="mono">blazar_build_swap</code>. The weekly leaderboard is free: <code class="mono">blazar_referrer_leaderboard</code> or <a href="https://api.blazarforce.net/v1/referrers">/v1/referrers</a>. Manual tagging: append <code class="mono">425a5246</code> (ASCII <code class="mono">BZRF</code>) plus your 20-byte address to the <code class="mono">data</code> of the fee-router swap tx from <code class="mono">blazar_build_swap</code>, re-simulate, then sign as usual. Not for approve txs or aggregator any-swaps.</p>
       <pre>data = swapTx.data + "425a5246" + referrer.slice(2)</pre>
       <p class="note">The live router ignores trailing calldata, so the route, events and trading rewards are unchanged. Attribution only today; any referrer rewards would be announced separately.</p>
     </section>
@@ -248,7 +249,7 @@ claude mcp add blazar-polygon -- npx -y blazar-polygon-plugin</pre><button class
       <a href="https://www.npmjs.com/package/blazar-polygon-plugin">npm</a>
       <a href="https://registry.modelcontextprotocol.io/v0/servers?search=net.blazarforce">MCP Registry</a>
       <a href="#pricing">pricing</a>
-      <span>v0.6.2</span>
+      <span>v0.7.0</span>
     </footer>
   </main>
 

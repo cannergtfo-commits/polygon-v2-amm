@@ -149,6 +149,11 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 10000
+     },
+     "referrer": {
+      "description": "Optional referrer / integrator address. Appends the 24-byte tag \"BZRF\" (0x425a5246) + this address to the swap calldata; the router ignores trailing bytes, so the swap is unchanged and the tag is read back from the tx input for the weekly referrer leaderboard (blazar_referrer_leaderboard).",
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{40}$"
      }
     },
     "required": [
@@ -259,6 +264,192 @@
      "tokenOut",
      "amount"
     ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_pretrade_check",
+   "description": "ONE-CALL PRE-TRADE CHECK for any EVM token (Polygon default, Base, Ethereum): returns verdict go / caution / no-go with reasons, merging four checks run in parallel: rug risk (buy + sell simulation, taxes, owner powers, proxy, mint / blacklist / pause), insiders (dev holdings, recent dev sells, top-10 concentration, launch snipers), liquidity (LP burned / locked, depth, slippage of a sizeUsd buy and sell) and launch screen (age, buyers, buy/sell ratio, burst-then-fade). Typically 1-5 s; results cached 60 s. Heuristics, not guarantees. Never sends anything.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "description": "Token to check: a 0x address on the chosen chain (or a listed symbol)."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     },
+     "sizeUsd": {
+      "description": "Trade size in USD for the buy / sell simulation and slippage. Default 50.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10000
+     }
+    },
+    "required": [
+     "token"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_rug_check",
+   "description": "Rug-risk check for any EVM token: simulates a sizeUsd buy and selling it back (honeypot), buy/sell/transfer tax, owner powers in bytecode (mint, pause, blacklist, fee setters), owner renounced or not, upgradeable proxy, GoPlus flags. Verdict go / caution / no-go with reasons. Never sends anything.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "description": "Token to check: a 0x address on the chosen chain (or a listed symbol)."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     },
+     "sizeUsd": {
+      "description": "Trade size in USD for the buy / sell simulation and slippage. Default 50.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10000
+     }
+    },
+    "required": [
+     "token"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_insider_check",
+   "description": "Dev / insider check for any EVM token: creator and owner holdings, dev-wallet sells into pools in the last ~6h, top-10 holder concentration excluding pools, burn and locked, and bundled / sniper buys in the first minute of trading (new pools). Verdict go / caution / no-go with reasons.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "description": "Token to check: a 0x address on the chosen chain (or a listed symbol)."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     }
+    },
+    "required": [
+     "token"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_liquidity_check",
+   "description": "Liquidity check for any EVM token: pool depth (USD), main-pool LP burned (dead / zero address) and held by known lockers, and the price impact of a sizeUsd (default $50) buy and sell. Verdict go / caution / no-go with reasons.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "description": "Token to check: a 0x address on the chosen chain (or a listed symbol)."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     },
+     "sizeUsd": {
+      "description": "Trade size in USD for the buy / sell simulation and slippage. Default 50.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10000
+     }
+    },
+    "required": [
+     "token"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_launch_screen",
+   "description": "Fresh-launch screen for any EVM token: pool age, distinct buying wallets in the last hour, buy/sell ratio, volume acceleration vs the 6h average, and burst-then-fade (10-minute volume blocks; the middle block under 0.7x the first is a fade). Verdict go / caution / no-go with reasons.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 42,
+      "description": "Token to check: a 0x address on the chosen chain (or a listed symbol)."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     }
+    },
+    "required": [
+     "token"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "blazar_referrer_leaderboard",
+   "description": "FREE weekly referrer leaderboard: BlazarFeeRouter swaps from the last 7 days (or 1-7) attributed to referrers via the calldata tag that blazar_build_swap appends when you pass referrer. Ranks by USD volume, with swaps and distinct traders. Attribution only; nothing is paid by this tool. Polygon only (chain 137).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "days": {
+      "description": "Look-back window in days, 1-7. Default 7.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7
+     }
+    }
    }
   }
  },

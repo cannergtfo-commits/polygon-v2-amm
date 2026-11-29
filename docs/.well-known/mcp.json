@@ -2,8 +2,8 @@
  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
  "name": "net.blazarforce/blazar-polygon",
  "title": "Blazar Polygon plugin: BZB token, BlazarSwap DEX & trading rewards (Polygon)",
- "description": "Polygon-first swaps for agents: BZB via BlazarFeeRouter (earns trading rewards) and any other token via KyberSwap/LI.FI/Velora with token-safety checks on Polygon, Base and Ethereum; portfolio, tx status, gas, approvals, staking. Read-only + unsigned txs.",
- "version": "0.6.2",
+ "description": "Polygon-first swaps for agents: pre-trade go/no-go checks for any EVM token, BZB via BlazarFeeRouter (earns trading rewards) and any other token via KyberSwap/LI.FI/Velora on Polygon, Base and Ethereum; portfolio, tx status, gas, approvals, staking. Read-only + unsigned txs.",
+ "version": "0.7.0",
  "websiteUrl": "https://blazarforce.net/agents.html",
  "remotes": [
   {
@@ -75,6 +75,71 @@
    }
   },
   {
+   "name": "blazar_pretrade_check",
+   "kind": "read",
+   "description": "Pre-trade check: go / caution / no-go for any EVM token (Polygon, Base, Ethereum): rug risk, insiders, liquidity and launch screen in one call.",
+   "price": {
+    "usd": 0.003,
+    "scheme": "exact",
+    "network": "eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_rug_check",
+   "kind": "read",
+   "description": "Rug-risk check: buy + sell simulation (honeypot), taxes, owner powers, proxy, mint / blacklist / pause.",
+   "price": {
+    "usd": 0.002,
+    "scheme": "exact",
+    "network": "eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_insider_check",
+   "kind": "read",
+   "description": "Dev / insider check: creator and owner holdings, recent dev sells, top-10 concentration, launch snipers.",
+   "price": {
+    "usd": 0.002,
+    "scheme": "exact",
+    "network": "eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_liquidity_check",
+   "kind": "read",
+   "description": "Liquidity check: pool depth, LP burned / locked, $50 buy and sell slippage.",
+   "price": {
+    "usd": 0.001,
+    "scheme": "exact",
+    "network": "eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_launch_screen",
+   "kind": "read",
+   "description": "Fresh-launch screen: age, distinct buyers, buy/sell ratio, volume acceleration, burst-then-fade.",
+   "price": {
+    "usd": 0.001,
+    "scheme": "exact",
+    "network": "eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_referrer_leaderboard",
+   "kind": "read",
+   "description": "Free weekly referrer leaderboard from tagged BlazarFeeRouter swaps."
+  },
+  {
    "name": "blazar_plan_twap",
    "kind": "read",
    "description": "TWAP plan (dry run). Dry-run TWAP planner: splits a swap into N slices every intervalSeconds and compares with one swap now (impact per slice, estimated gain in bps, schedule with min-out per slice).",
@@ -113,7 +178,7 @@
    "kind": "read",
    "description": "Wallet portfolio: native, tokens, LP, staking, USD. One call for a wallet's balances with USD on Polygon (default), Base or Ethereum (chain param).",
    "price": {
-    "usd": 0.001,
+    "usd": 0.0005,
     "scheme": "exact",
     "network": "eip155:137",
     "asset": "USDC",
@@ -305,7 +370,7 @@
    "kind": "read",
    "description": "Simulate any tx (read-only). Dry-run any Polygon tx with eth_call + estimateGas from `from` (POL balance overridden, token balances real).",
    "price": {
-    "usd": 0.001,
+    "usd": 0.0005,
     "scheme": "exact",
     "network": "eip155:137",
     "asset": "USDC",
@@ -313,7 +378,7 @@
    }
   }
  ],
- "status": "live: hosted read-only endpoint + npm package blazar-polygon-plugin (npx -y blazar-polygon-plugin); listed on the official MCP Registry as net.blazarforce/blazar-polygon; 11 heavy analytics tools are pay-per-call via x402 (USDC on Polygon, 3 free calls/min per IP), everything else free",
+ "status": "live: hosted read-only endpoint + npm package blazar-polygon-plugin (npx -y blazar-polygon-plugin); listed on the official MCP Registry as net.blazarforce/blazar-polygon; 16 analytics tools incl. pre-trade checks are pay-per-call via x402 (USDC on Polygon, 3 free calls/min per IP, first paid call per wallet free), everything else free",
  "packages": [
   {
    "registryType": "npm",
@@ -326,10 +391,11 @@
   }
  ],
  "referrerTag": {
-  "appliesTo": "data of the BlazarFeeRouter swap tx from blazar_build_swap (not approve txs, not aggregator any-swaps)",
+  "appliesTo": "data of the BlazarFeeRouter swap tx from blazar_build_swap (not approve txs, not aggregator any-swaps). Easiest: pass referrer to blazar_build_swap.",
   "append": "0x425a5246 (ASCII 'BZRF') + 20-byte referrer address",
   "example": "swapTx.data + '425a5246' + referrer.slice(2)",
   "effect": "attribution only; the live router ignores trailing calldata, so route, events and trading rewards are unchanged. Re-simulate after appending.",
-  "docs": "https://blazarforce.net/llms.txt"
+  "docs": "https://blazarforce.net/llms.txt",
+  "leaderboard": "blazar_referrer_leaderboard (free) / GET https://api.blazarforce.net/v1/referrers?days=7"
  }
 }
