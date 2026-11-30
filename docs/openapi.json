@@ -4031,19 +4031,32 @@
           "errors": {
            "type": "integer"
           },
+          "unavailable": {
+           "type": "integer"
+          },
           "results": {
            "type": "array",
            "items": {
             "type": "object",
             "properties": {
              "input": {
-              "type": "string"
+              "type": [
+               "string",
+               "object"
+              ]
              },
              "chain": {
               "type": "string"
              },
              "ok": {
               "type": "boolean"
+             },
+             "status": {
+              "enum": [
+               "unavailable",
+               "error"
+              ],
+              "description": "Failed items only: unavailable = upstream outage (retry), error = bad input / unknown token."
              },
              "verdict": {
               "enum": [
@@ -4394,19 +4407,32 @@
           "errors": {
            "type": "integer"
           },
+          "unavailable": {
+           "type": "integer"
+          },
           "results": {
            "type": "array",
            "items": {
             "type": "object",
             "properties": {
              "input": {
-              "type": "string"
+              "type": [
+               "string",
+               "object"
+              ]
              },
              "chain": {
               "type": "string"
              },
              "ok": {
               "type": "boolean"
+             },
+             "status": {
+              "enum": [
+               "unavailable",
+               "error"
+              ],
+              "description": "Failed items only: unavailable = upstream outage (retry), error = bad input / unknown token."
              },
              "verdict": {
               "enum": [
@@ -4810,7 +4836,7 @@
             "object",
             "null"
            ],
-           "description": "Set when the address is a proxy contract: kind (eip1967, eip1967-beacon, zeppelinos, eip1822, eip897, eip1167), implementation, admin, beacon, upgradeable.",
+           "description": "Set when the address is a proxy contract: kind (eip1967, eip1967-beacon, zeppelinos, eip1822, eip897, eip1167, or unknown when the proxy slots could not be read), implementation, admin, beacon, upgradeable (null = unknown).",
            "properties": {
             "kind": {
              "type": "string"
@@ -4834,7 +4860,10 @@
              ]
             },
             "upgradeable": {
-             "type": "boolean"
+             "type": [
+              "boolean",
+              "null"
+             ]
             }
            }
           },
@@ -5049,7 +5078,7 @@
             "object",
             "null"
            ],
-           "description": "Set when the address is a proxy contract: kind (eip1967, eip1967-beacon, zeppelinos, eip1822, eip897, eip1167), implementation, admin, beacon, upgradeable.",
+           "description": "Set when the address is a proxy contract: kind (eip1967, eip1967-beacon, zeppelinos, eip1822, eip897, eip1167, or unknown when the proxy slots could not be read), implementation, admin, beacon, upgradeable (null = unknown).",
            "properties": {
             "kind": {
              "type": "string"
@@ -5073,7 +5102,10 @@
              ]
             },
             "upgradeable": {
-             "type": "boolean"
+             "type": [
+              "boolean",
+              "null"
+             ]
             }
            }
           },
@@ -5244,6 +5276,9 @@
           "errors": {
            "type": "integer"
           },
+          "unavailable": {
+           "type": "integer"
+          },
           "results": {
            "type": "array",
            "items": {
@@ -5251,6 +5286,13 @@
             "properties": {
              "ok": {
               "type": "boolean"
+             },
+             "status": {
+              "enum": [
+               "unavailable",
+               "error"
+              ],
+              "description": "Failed items only: unavailable = upstream outage (retry), error = bad input / unknown token."
              },
              "address": {
               "type": "string"
@@ -5429,6 +5471,9 @@
           "errors": {
            "type": "integer"
           },
+          "unavailable": {
+           "type": "integer"
+          },
           "results": {
            "type": "array",
            "items": {
@@ -5436,6 +5481,13 @@
             "properties": {
              "ok": {
               "type": "boolean"
+             },
+             "status": {
+              "enum": [
+               "unavailable",
+               "error"
+              ],
+              "description": "Failed items only: unavailable = upstream outage (retry), error = bad input / unknown token."
              },
              "address": {
               "type": "string"
@@ -6109,6 +6161,13 @@
              "ok": {
               "type": "boolean"
              },
+             "unverified": {
+              "type": "boolean",
+              "description": "Symbol-matched mapping not proven to be the same asset (UNVERIFIED_MAPPING): never bestChain."
+             },
+             "excluded": {
+              "type": "boolean"
+             },
              "token": {
               "type": "object",
               "properties": {
@@ -6135,6 +6194,12 @@
              "priceUsd": {
               "type": [
                "number",
+               "null"
+              ]
+             },
+             "priceSource": {
+              "type": [
+               "string",
                "null"
               ]
              },
@@ -6423,6 +6488,13 @@
              "ok": {
               "type": "boolean"
              },
+             "unverified": {
+              "type": "boolean",
+              "description": "Symbol-matched mapping not proven to be the same asset (UNVERIFIED_MAPPING): never bestChain."
+             },
+             "excluded": {
+              "type": "boolean"
+             },
              "token": {
               "type": "object",
               "properties": {
@@ -6449,6 +6521,12 @@
              "priceUsd": {
               "type": [
                "number",
+               "null"
+              ]
+             },
+             "priceSource": {
+              "type": [
+               "string",
                "null"
               ]
              },
@@ -6663,6 +6741,9 @@
           "errors": {
            "type": "integer"
           },
+          "unavailable": {
+           "type": "integer"
+          },
           "results": {
            "type": "array",
            "items": {
@@ -6673,6 +6754,13 @@
              },
              "ok": {
               "type": "boolean"
+             },
+             "status": {
+              "enum": [
+               "unavailable",
+               "error"
+              ],
+              "description": "Failed items only: unavailable = upstream outage (retry), error = bad input / unknown token."
              },
              "token": {
               "type": "string"
@@ -6756,6 +6844,13 @@
                 "ok": {
                  "type": "boolean"
                 },
+                "unverified": {
+                 "type": "boolean",
+                 "description": "Symbol-matched mapping not proven to be the same asset (UNVERIFIED_MAPPING): never bestChain."
+                },
+                "excluded": {
+                 "type": "boolean"
+                },
                 "token": {
                  "type": "object",
                  "properties": {
@@ -6782,6 +6877,12 @@
                 "priceUsd": {
                  "type": [
                   "number",
+                  "null"
+                 ]
+                },
+                "priceSource": {
+                 "type": [
+                  "string",
                   "null"
                  ]
                 },
@@ -7001,6 +7102,9 @@
           "errors": {
            "type": "integer"
           },
+          "unavailable": {
+           "type": "integer"
+          },
           "results": {
            "type": "array",
            "items": {
@@ -7011,6 +7115,13 @@
              },
              "ok": {
               "type": "boolean"
+             },
+             "status": {
+              "enum": [
+               "unavailable",
+               "error"
+              ],
+              "description": "Failed items only: unavailable = upstream outage (retry), error = bad input / unknown token."
              },
              "token": {
               "type": "string"
@@ -7094,6 +7205,13 @@
                 "ok": {
                  "type": "boolean"
                 },
+                "unverified": {
+                 "type": "boolean",
+                 "description": "Symbol-matched mapping not proven to be the same asset (UNVERIFIED_MAPPING): never bestChain."
+                },
+                "excluded": {
+                 "type": "boolean"
+                },
                 "token": {
                  "type": "object",
                  "properties": {
@@ -7120,6 +7238,12 @@
                 "priceUsd": {
                  "type": [
                   "number",
+                  "null"
+                 ]
+                },
+                "priceSource": {
+                 "type": [
+                  "string",
                   "null"
                  ]
                 },
@@ -7260,7 +7384,7 @@
     ],
     "operationId": "bridge_quote",
     "summary": "Bridge quote: Polygon / Base / Ethereum (quotes only)",
-    "description": "BRIDGE QUOTE between Polygon, Base and Ethereum ($0.004): best route with output amount, total cost in USD and %, provider fees, source gas and ETA, comparing LI.FI routes (CCTP, Across, Stargate, Relay and 20+ bridges), Across and Relay directly. Returns best, fastest, all routes, go / caution against maxCostPct (default 1%), and a plan; set toToken to quote a move-and-swap (e.g. ETH on Ethereum -> USDC on Base). QUOTES ONLY: no transactions or calldata are returned and nothing is signed or sent.",
+    "description": "BRIDGE QUOTE between Polygon, Base and Ethereum ($0.004): best route with output amount, total cost in USD and %, provider fees, source gas and ETA, comparing LI.FI routes (CCTP, Across, Stargate, Relay and 20+ bridges) with Across directly. Returns best, fastest, all routes, go / caution against maxCostPct (default 1%), and a plan; set toToken to quote a move-and-swap (e.g. ETH on Ethereum -> USDC on Base). QUOTES ONLY: no transactions or calldata are returned and nothing is signed or sent.",
     "parameters": [
      {
       "name": "fromChain",
@@ -7485,8 +7609,7 @@
             "provider": {
              "enum": [
               "lifi",
-              "across",
-              "relay"
+              "across"
              ]
             },
             "tools": {
@@ -7560,8 +7683,7 @@
             "provider": {
              "enum": [
               "lifi",
-              "across",
-              "relay"
+              "across"
              ]
             },
             "tools": {
@@ -7634,8 +7756,7 @@
              "provider": {
               "enum": [
                "lifi",
-               "across",
-               "relay"
+               "across"
               ]
              },
              "tools": {
@@ -7700,6 +7821,13 @@
              }
             }
            }
+          },
+          "rankedBy": {
+           "enum": [
+            "totalCostUsd",
+            "outputAmount"
+           ],
+           "description": "totalCostUsd when input and output DefiLlama prices are known (one price basis); otherwise output amount."
           },
           "compared": {
            "type": "array",
@@ -7974,8 +8102,7 @@
             "provider": {
              "enum": [
               "lifi",
-              "across",
-              "relay"
+              "across"
              ]
             },
             "tools": {
@@ -8049,8 +8176,7 @@
             "provider": {
              "enum": [
               "lifi",
-              "across",
-              "relay"
+              "across"
              ]
             },
             "tools": {
@@ -8123,8 +8249,7 @@
              "provider": {
               "enum": [
                "lifi",
-               "across",
-               "relay"
+               "across"
               ]
              },
              "tools": {
@@ -8189,6 +8314,13 @@
              }
             }
            }
+          },
+          "rankedBy": {
+           "enum": [
+            "totalCostUsd",
+            "outputAmount"
+           ],
+           "description": "totalCostUsd when input and output DefiLlama prices are known (one price basis); otherwise output amount."
           },
           "compared": {
            "type": "array",
@@ -8375,16 +8507,29 @@
           "errors": {
            "type": "integer"
           },
+          "unavailable": {
+           "type": "integer"
+          },
           "results": {
            "type": "array",
            "items": {
             "type": "object",
             "properties": {
              "input": {
-              "type": "object"
+              "type": [
+               "string",
+               "object"
+              ]
              },
              "ok": {
               "type": "boolean"
+             },
+             "status": {
+              "enum": [
+               "unavailable",
+               "error"
+              ],
+              "description": "Failed items only: unavailable = upstream outage (retry), error = bad input / unknown token."
              },
              "go": {
               "type": "boolean"
@@ -8404,8 +8549,7 @@
                "provider": {
                 "enum": [
                  "lifi",
-                 "across",
-                 "relay"
+                 "across"
                 ]
                },
                "tools": {
@@ -8479,8 +8623,7 @@
                "provider": {
                 "enum": [
                  "lifi",
-                 "across",
-                 "relay"
+                 "across"
                 ]
                },
                "tools": {
@@ -8813,16 +8956,29 @@
           "errors": {
            "type": "integer"
           },
+          "unavailable": {
+           "type": "integer"
+          },
           "results": {
            "type": "array",
            "items": {
             "type": "object",
             "properties": {
              "input": {
-              "type": "object"
+              "type": [
+               "string",
+               "object"
+              ]
              },
              "ok": {
               "type": "boolean"
+             },
+             "status": {
+              "enum": [
+               "unavailable",
+               "error"
+              ],
+              "description": "Failed items only: unavailable = upstream outage (retry), error = bad input / unknown token."
              },
              "go": {
               "type": "boolean"
@@ -8842,8 +8998,7 @@
                "provider": {
                 "enum": [
                  "lifi",
-                 "across",
-                 "relay"
+                 "across"
                 ]
                },
                "tools": {
@@ -8917,8 +9072,7 @@
                "provider": {
                 "enum": [
                  "lifi",
-                 "across",
-                 "relay"
+                 "across"
                 ]
                },
                "tools": {
@@ -14016,7 +14170,7 @@
     ],
     "operationId": "recent_events",
     "summary": "Recent swaps / pool events (log polling)",
-    "description": "Read recent onchain events by log polling on Polygon (default), Base or Ethereum (chain param): source pool = Swap (+ Sync) events of any Uniswap V2- or V3-style pool (amounts, side, price); source transfers = ERC-20 Transfer events of one token, optionally only to / from one address (whale and deposit watching); Polygon only: feeRouter (BlazarFeeRouter AggregatedSwap: trader, tokens, USD) and pair (a BlazarSwap pair's Swap + Sync). Returns nextFromBlock to poll again; up to 5,000 blocks and ~500 events per call.",
+    "description": "Read recent onchain events by log polling on Polygon (default), Base or Ethereum (chain param): source pool = Swap (+ Sync) events of any Uniswap V2- or V3-style pool, including Aerodrome / Velodrome (solidly) V2 and PancakeSwap V3 (amounts, side, price; flavor tells which); source transfers = ERC-20 Transfer events of one token, optionally only to / from one address (whale and deposit watching); Polygon only: feeRouter (BlazarFeeRouter AggregatedSwap: trader, tokens, USD) and pair (a BlazarSwap pair's Swap + Sync). Returns nextFromBlock to poll again; up to 5,000 blocks and ~500 events per call.",
     "parameters": [
      {
       "name": "source",

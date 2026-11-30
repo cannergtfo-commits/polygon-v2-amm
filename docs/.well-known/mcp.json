@@ -161,7 +161,7 @@
   {
    "name": "blazar_bridge_quote",
    "kind": "read",
-   "description": "Bridge quote between Polygon, Base and Ethereum: LI.FI routes, Across and Relay compared; best, fastest, cost, ETA, move-and-swap. Quotes only.",
+   "description": "Bridge quote between Polygon, Base and Ethereum: LI.FI routes and Across compared; best, fastest, cost, ETA, move-and-swap. Quotes only.",
    "price": {
     "usd": 0.004,
     "scheme": "exact",

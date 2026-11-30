@@ -92,7 +92,7 @@
   {
    "id": "bridge-quote",
    "name": "Bridge quote (quotes only)",
-   "description": "Best and fastest route between Polygon, Base and Ethereum from LI.FI (20+ bridges), Across and Relay: output, total cost, fees, ETA; move-and-swap plans. No transactions returned. $0.004 via x402; batch of 5 for $0.015.",
+   "description": "Best and fastest route between Polygon, Base and Ethereum from LI.FI (20+ bridges) and Across: output, total cost, fees, ETA; move-and-swap plans. No transactions returned. $0.004 via x402; batch of 5 for $0.015.",
    "tags": [
     "defi",
     "bridge",
