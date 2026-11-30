@@ -24,6 +24,15 @@ Use the `blazar-polygon` MCP server (Blazar Polygon plugin) when it is connected
 | Which chain is cheapest to trade this token on (Polygon vs Base vs Ethereum, $100 / $1k / $10k all-in cost); batch up to 5 | `blazar_cross_chain_compare`, `blazar_cross_chain_compare_batch` | `GET /v1/cross-chain/compare`, `GET /v1/cross-chain/compare/batch` |
 | Bridge quote between Polygon, Base and Ethereum (best / fastest route, cost, ETA, move-and-swap; quotes only, never calldata); batch up to 5 | `blazar_bridge_quote`, `blazar_bridge_quote_batch` | `GET /v1/bridge/quote`, `GET /v1/bridge/quote/batch` |
 | Prices for up to 20 tokens on any chain | `blazar_token_price` | `GET /v1/price` |
+| Which chain is cheapest to trade this token on (Polygon vs Base vs Ethereum, optionally Solana; $100 / $1k / $10k all-in cost); batch up to 5 | `blazar_cross_chain_compare`, `blazar_cross_chain_compare_batch` | `GET /v1/cross-chain/compare`, `GET /v1/cross-chain/compare/batch` |
+| Bridge quote between Polygon, Base, Ethereum and Solana (best / fastest route, cost, ETA, move-and-swap; quotes only, never calldata); batch up to 5 | `blazar_bridge_quote`, `blazar_bridge_quote_batch` | `GET /v1/bridge/quote`, `GET /v1/bridge/quote/batch` |
+| Prices for up to 20 tokens on any EVM chain | `blazar_token_price` | `GET /v1/price` |
+| Solana pre-trade verdict (grade A-F, go / caution / no-go); batch up to 5 | `blazar_solana_token_verdict`, `blazar_solana_token_verdict_batch` | `GET /v1/solana/verdict`, `GET /v1/solana/verdict/batch` |
+| Solana mint / Token-2022 authority audit | `blazar_solana_mint_audit` | `GET /v1/solana/mint` |
+| Solana wallet / counterparty risk; batch up to 20 | `blazar_solana_wallet_risk`, `blazar_solana_wallet_risk_batch` | `GET /v1/solana/wallet-risk`, `GET /v1/solana/wallet-risk/batch` |
+| Sized Solana liquidity (Jupiter buy-then-sell; quotes only) | `blazar_solana_liquidity` | `GET /v1/solana/liquidity` |
+| Solana transfer / swap preflight (ATA / wrap / simulate; never creates or sends) | `blazar_solana_preflight` | `GET /v1/solana/preflight` |
+| Solana priority-fee / landing hint (no bundles) | `blazar_solana_priority_fee` | `GET /v1/solana/priority-fee` |
 | Grade any token A-F with go / no-go and live metrics (Base, Polygon, Ethereum); batch up to 5 | `blazar_token_verdict`, `blazar_token_verdict_batch` | `GET /v1/verdict`, `GET /v1/verdict/batch` |
 | Is this address safe to pay / approve? (sanctions, phishing, contract vs wallet, address poisoning); batch up to 20 | `blazar_wallet_risk`, `blazar_wallet_risk_batch` | `GET /v1/wallet-risk`, `GET /v1/wallet-risk/batch` |
 | Should I buy this token? One verdict: go / caution / no-go (any EVM token) | `blazar_pretrade_check` (or `blazar_rug_check`, `blazar_insider_check`, `blazar_liquidity_check`, `blazar_launch_screen`) | `GET /v1/pretrade`, `/v1/pretrade/rug`, `/insiders`, `/liquidity`, `/launch` |

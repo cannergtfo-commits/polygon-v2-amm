@@ -3,7 +3,7 @@
  "description": "Polygon-first DeFi tools for agents: pre-trade go/no-go checks for any EVM token, BZB swaps via BlazarFeeRouter, any-token swaps via KyberSwap/LI.FI/Velora with token-safety checks, wallet portfolio, tx status, gas and approvals audit on Polygon, Base and Ethereum, plus Polygon staking, trading rewards, earning strategies and contract templates. Read-only tools and UNSIGNED transactions; no keys. Discovery card: the agent is reached over MCP (Streamable HTTP) and REST, not A2A messaging.",
  "url": "https://blazarforce.net/agents.html",
  "iconUrl": "https://blazarforce.net/bzb-icon.png",
- "version": "0.9.0",
+ "version": "0.9.1",
  "provider": {
   "organization": "BlazarForce",
   "url": "https://blazarforce.net"
@@ -25,7 +25,7 @@
    },
    {
     "uri": "https://www.x402.org/",
-    "description": "x402 v2 pay-per-call on 25 heavy tools: USDC on Base (eip155:8453) or Polygon (eip155:137), $0.0005-$0.04 per call, 3 free paid-tool calls/min per IP, charged only on success. Pricing: https://api.blazarforce.net/x402",
+    "description": "x402 v2 pay-per-call on 33 heavy tools: USDC on Base (eip155:8453), Polygon (eip155:137) or Solana (solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp), $0.0005-$0.04 per call, 3 free paid-tool calls/min per IP. EVM and Solana single-item tools are charged only on success; a non-mint is never charged. Solana batches are verified, mint-checked, then settled before run. Pricing: https://api.blazarforce.net/x402",
     "required": false
    }
   ]
@@ -104,6 +104,20 @@
    "examples": [
     "Cheapest way to move 1,000 USDC from Base to Polygon?",
     "Quote 0.5 ETH on Ethereum to USDC on Base"
+   ]
+  },
+  {
+   "id": "solana-pretrade",
+   "name": "Solana pre-trade tools",
+   "description": "Verdict, Token-2022 mint audit, wallet risk, sized Jupiter round-trip liquidity, transfer / swap preflight and a priority-fee hint. Quotes only; no signing. Paid in Solana USDC via x402 (PayAI).",
+   "tags": [
+    "defi",
+    "onchain-data",
+    "solana"
+   ],
+   "examples": [
+    "Is this Solana mint a go at $500?",
+    "Preflight a USDC transfer and a Jupiter sell"
    ]
   },
   {

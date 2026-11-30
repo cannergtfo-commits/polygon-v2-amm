@@ -3,7 +3,7 @@
  "name": "net.blazarforce/blazar-polygon",
  "title": "Blazar Polygon plugin: BZB token, BlazarSwap DEX & trading rewards (Polygon)",
  "description": "Polygon-first swaps for agents: pre-trade go/no-go checks for any EVM token, BZB via BlazarFeeRouter (earns trading rewards) and any other token via KyberSwap/LI.FI/Velora on Polygon, Base and Ethereum; portfolio, tx status, gas, approvals, staking. Read-only + unsigned txs.",
- "version": "0.9.0",
+ "version": "0.9.1",
  "websiteUrl": "https://blazarforce.net/agents.html",
  "remotes": [
   {
@@ -47,7 +47,7 @@
    "price": {
     "usd": 0.003,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -69,7 +69,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -81,7 +81,7 @@
    "price": {
     "usd": 0.01,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -93,7 +93,7 @@
    "price": {
     "usd": 0.04,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -105,7 +105,7 @@
    "price": {
     "usd": 0.003,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -117,7 +117,7 @@
    "price": {
     "usd": 0.02,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -129,7 +129,7 @@
    "price": {
     "usd": 0.001,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -141,7 +141,7 @@
    "price": {
     "usd": 0.005,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -153,7 +153,7 @@
    "price": {
     "usd": 0.02,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -165,7 +165,7 @@
    "price": {
     "usd": 0.004,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -177,7 +177,103 @@
    "price": {
     "usd": 0.015,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_solana_token_verdict",
+   "kind": "read",
+   "description": "Solana pre-trade verdict: grade A-F, go / caution / no-go, sell-at-size and launch-flow signals.",
+   "price": {
+    "usd": 0.01,
+    "scheme": "exact",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp or eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_solana_token_verdict_batch",
+   "kind": "read",
+   "description": "1-5 Solana token verdicts in one call.",
+   "price": {
+    "usd": 0.04,
+    "scheme": "exact",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp or eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_solana_mint_audit",
+   "kind": "read",
+   "description": "Solana mint / Token-2022 authority and extension audit plus a sell-at-size quote.",
+   "price": {
+    "usd": 0.005,
+    "scheme": "exact",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp or eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_solana_wallet_risk",
+   "kind": "read",
+   "description": "Solana wallet / counterparty screen before sending funds.",
+   "price": {
+    "usd": 0.003,
+    "scheme": "exact",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp or eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_solana_wallet_risk_batch",
+   "kind": "read",
+   "description": "1-20 Solana wallet risk checks in one call.",
+   "price": {
+    "usd": 0.02,
+    "scheme": "exact",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp or eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_solana_liquidity",
+   "kind": "read",
+   "description": "Jupiter USDC→token→USDC round-trip. go is for sizeUsd (default $500); atSize and canExitAll always returned; reasons warns if go && !canExitAll. Quotes only.",
+   "price": {
+    "usd": 0.002,
+    "scheme": "exact",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp or eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_solana_preflight",
+   "kind": "read",
+   "description": "Transfer / swap preflight: both-program ATAs, wrap, optional unsigned simulate. Never sends.",
+   "price": {
+    "usd": 0.001,
+    "scheme": "exact",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp or eip155:8453 or eip155:137",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_solana_priority_fee",
+   "kind": "read",
+   "description": "Priority-fee / landing hint from non-zero recent fees. No bundles.",
+   "price": {
+    "usd": 0.0005,
+    "scheme": "exact",
+    "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp or eip155:8453 or eip155:137",
     "asset": "USDC",
     "via": "x402"
    }
@@ -189,7 +285,7 @@
    "price": {
     "usd": 0.003,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -201,7 +297,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -213,7 +309,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -225,7 +321,7 @@
    "price": {
     "usd": 0.001,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -237,7 +333,7 @@
    "price": {
     "usd": 0.001,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -254,7 +350,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -271,7 +367,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -288,7 +384,7 @@
    "price": {
     "usd": 0.0005,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -310,7 +406,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -347,7 +443,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -394,7 +490,7 @@
    "price": {
     "usd": 0.005,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -416,7 +512,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -428,7 +524,7 @@
    "price": {
     "usd": 0.002,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
@@ -480,7 +576,7 @@
    "price": {
     "usd": 0.0005,
     "scheme": "exact",
-    "network": "eip155:8453 or eip155:137",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     "asset": "USDC",
     "via": "x402"
    }
