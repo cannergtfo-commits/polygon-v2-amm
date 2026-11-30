@@ -280,7 +280,7 @@
   "type": "function",
   "function": {
    "name": "blazar_token_verdict",
-   "description": "TOKEN VERDICT, one call ($0.01): grade A-F, score 0-100 and go / caution / no-go for any ERC-20 on Base, Polygon or Ethereum, with key live metrics (price, liquidity, 24h volume and txns, age, holders, top-10 and largest-wallet share, buy / sell tax, simulated round-trip loss, owner powers, proxy, LP lock, cross-pool price spread) and up to 5 short reasons. Runs a real buy AND sell simulation at the current block (honeypot), owner-power scan, insider and liquidity checks in parallel; typically 1-4 s. Use before buying, listing or quoting any token. Read-only.",
+   "description": "TOKEN VERDICT, one call ($0.01): grade A-F, score 0-100 and go / caution / no-go for any ERC-20 on Base, Polygon or Ethereum, with key live metrics (price, liquidity, 24h volume and txns, age, holders, top-10 and largest-wallet share, buy / sell tax, simulated round-trip loss, owner powers, proxy (diamond / EIP-2535 not detected yet), LP lock, cross-pool price spread) and up to 5 short reasons. Runs a real buy AND sell simulation at the current block (honeypot), owner-power scan, insider and liquidity checks in parallel; typically 1-4 s. Use before buying, listing or quoting any token. Read-only.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -357,7 +357,7 @@
   "type": "function",
   "function": {
    "name": "blazar_wallet_risk",
-   "description": "Wallet / counterparty risk check ($0.003) before sending funds, paying, or approving a spender, on Base, Polygon or Ethereum: malicious-address flags (sanctioned / OFAC, phishing, stealing attacks, mixers, honeypot deployers; GoPlus), account type (plain wallet, smart contract, EIP-7702 delegated EOA; for contracts, whether it is an upgradeable proxy and its implementation / admin), activity (sent txs, balance; never-used addresses flagged), burn / zero / precompile addresses, known protocol labels, and address-poisoning look-alikes against your own knownAddresses. Returns verdict go / caution / no-go, riskScore 0-100 and reasons. Read-only.",
+   "description": "Wallet / counterparty risk check ($0.003) before sending funds, paying, or approving a spender, on Base, Polygon or Ethereum: malicious-address flags (sanctioned / OFAC, phishing, stealing attacks, mixers, honeypot deployers; GoPlus), account type (plain wallet, smart contract, EIP-7702 delegated EOA; for contracts, whether it is an upgradeable proxy and its implementation / admin; diamond / EIP-2535 proxies are not detected yet), activity (sent txs, balance; never-used addresses flagged), burn / zero / precompile addresses, known protocol labels, and address-poisoning look-alikes against your own knownAddresses. Returns verdict go / caution / no-go, riskScore 0-100 and reasons. Read-only.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -787,7 +787,7 @@
   "type": "function",
   "function": {
    "name": "blazar_rug_check",
-   "description": "Rug-risk check for any EVM token: simulates a sizeUsd buy and selling it back (honeypot), buy/sell/transfer tax, owner powers in bytecode (mint, pause, blacklist, fee setters), owner renounced or not, upgradeable proxy (EIP-1967 implementation / beacon / admin, zeppelinos, EIP-1822, EIP-897; EIP-1167 clones) with implementation and admin, GoPlus flags. Verdict go / caution / no-go with reasons. Never sends anything.",
+   "description": "Rug-risk check for any EVM token: simulates a sizeUsd buy and selling it back (honeypot), buy/sell/transfer tax, owner powers in bytecode (mint, pause, blacklist, fee setters), owner renounced or not, upgradeable proxy (EIP-1967 implementation / beacon / admin, zeppelinos, EIP-1822, EIP-897; EIP-1167 clones; diamond / EIP-2535 proxies are not detected yet) with implementation and admin, GoPlus flags. Verdict go / caution / no-go with reasons. Never sends anything.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -1054,7 +1054,7 @@
   "type": "function",
   "function": {
    "name": "blazar_token_safety",
-   "description": "Check a token on Polygon (default), Base or Ethereum (chain param) before trading it: verified-list status (curated list, KyberSwap verified list), KyberSwap honeypot / fee-on-transfer flags, upgradeable proxy (EIP-1967, beacon, zeppelinos / FiatTokenProxy, EIP-1822, EIP-897), a simulated transfer that measures the real transfer tax, and for unknown tokens a simulated SELL back to USDC that catches blocked-sell honeypots. Returns verdict ok / caution / blocked with each check. Heuristics only; read-only, nothing is signed.",
+   "description": "Check a token on Polygon (default), Base or Ethereum (chain param) before trading it: verified-list status (curated list, KyberSwap verified list), KyberSwap honeypot / fee-on-transfer flags, upgradeable proxy (EIP-1967, beacon, zeppelinos / FiatTokenProxy, EIP-1822, EIP-897; diamond / EIP-2535 not detected yet), a simulated transfer that measures the real transfer tax, and for unknown tokens a simulated SELL back to USDC that catches blocked-sell honeypots. Returns verdict ok / caution / blocked with each check. Heuristics only; read-only, nothing is signed.",
    "parameters": {
     "type": "object",
     "properties": {
