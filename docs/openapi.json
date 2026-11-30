@@ -3332,6 +3332,16 @@
           "summary"
          ],
          "properties": {
+          "degraded": {
+           "type": "boolean",
+           "description": "true when GoPlus (security database) was temporarily unavailable and the result rests on on-chain checks only; re-check later for a full result."
+          },
+          "degradedSources": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
           "verdict": {
            "enum": [
             "go",
@@ -3676,6 +3686,16 @@
           "summary"
          ],
          "properties": {
+          "degraded": {
+           "type": "boolean",
+           "description": "true when GoPlus (security database) was temporarily unavailable and the result rests on on-chain checks only; re-check later for a full result."
+          },
+          "degradedSources": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
           "verdict": {
            "enum": [
             "go",
@@ -3968,7 +3988,7 @@
     ],
     "operationId": "token_verdict_batch",
     "summary": "Batch token verdicts (1-5 tokens)",
-    "description": "Batch token verdicts: 1-5 tokens in one call ($0.04), each with grade A-F, score, go / caution / no-go, summary, reasons and key metrics (same engine as blazar_token_verdict). Mix chains with \"base:0x...\" / \"ethereum:0x...\" entries; one bad token never fails the batch. Use to screen a watchlist or a set of new pools.",
+    "description": "Batch token verdicts: 1-5 tokens in one call ($0.04), each with grade A-F, score, go / caution / no-go, summary, reasons and key metrics (same engine as blazar_token_verdict). Mix chains with \"base:0x...\" / \"ethereum:0x...\" entries; one bad token never fails the batch. Use to screen a watchlist or a set of new pools. Top-level go is a boolean: true only when every entry answered and is a go; goCount counts the go entries.",
     "parameters": [
      {
       "name": "tokens",
@@ -4028,7 +4048,12 @@
            "type": "integer"
           },
           "go": {
-           "type": "integer"
+           "type": "boolean",
+           "description": "true only when EVERY entry answered and is a go (same meaning as the single-item go). The count is goCount."
+          },
+          "goCount": {
+           "type": "integer",
+           "description": "Number of entries whose go is true."
           },
           "caution": {
            "type": "integer"
@@ -4408,7 +4433,12 @@
            "type": "integer"
           },
           "go": {
-           "type": "integer"
+           "type": "boolean",
+           "description": "true only when EVERY entry answered and is a go (same meaning as the single-item go). The count is goCount."
+          },
+          "goCount": {
+           "type": "integer",
+           "description": "Number of entries whose go is true."
           },
           "caution": {
            "type": "integer"
@@ -4730,7 +4760,7 @@
     ],
     "operationId": "wallet_risk",
     "summary": "Wallet / counterparty risk (sanctions, phishing, poisoning)",
-    "description": "Wallet / counterparty risk check ($0.003) before sending funds, paying, or approving a spender, on Base, Polygon or Ethereum: malicious-address flags (sanctioned / OFAC, phishing, stealing attacks, mixers, honeypot deployers; GoPlus), account type (plain wallet, smart contract, EIP-7702 delegated EOA; for contracts, whether it is an upgradeable proxy and its implementation / admin; diamond / EIP-2535 proxies are not detected yet), activity (sent txs, balance; never-used addresses flagged), burn / zero / precompile addresses, known protocol labels, and address-poisoning look-alikes against your own knownAddresses. Returns verdict go / caution / no-go, riskScore 0-100 and reasons. Read-only.",
+    "description": "Wallet / counterparty risk check ($0.003) before sending funds, paying, or approving a spender, on Base, Polygon or Ethereum: malicious-address flags (sanctioned / OFAC, phishing, stealing attacks, mixers, honeypot deployers; GoPlus), account type (plain wallet, smart contract, EIP-7702 delegated EOA: a well-known smart-account delegate such as MetaMask, Uniswap Calibur, Ambire or Simple7702Account is fine, an unrecognized delegate warns, a GoPlus-flagged one fails; for contracts, whether it is an upgradeable proxy and its implementation / admin; diamond / EIP-2535 proxies are not detected yet), activity (sent txs, balance; never-used addresses flagged), burn / zero / precompile addresses, known protocol labels, and address-poisoning look-alikes against your own knownAddresses. Returns verdict go / caution / no-go, riskScore 0-100 and reasons. Read-only.",
     "parameters": [
      {
       "name": "address",
@@ -4785,6 +4815,10 @@
           "summary"
          ],
          "properties": {
+          "degraded": {
+           "type": "boolean",
+           "description": "true when GoPlus (security database) was temporarily unavailable and the result rests on on-chain checks only; re-check later for a full result."
+          },
           "proxyNote": {
            "type": "string",
            "description": "Contracts only: proxy detection coverage; diamond (EIP-2535) proxies are not detected yet."
@@ -4850,6 +4884,21 @@
             "string",
             "null"
            ]
+          },
+          "delegate": {
+           "type": "object",
+           "description": "EIP-7702 delegated EOAs only: the delegate contract and its name when it is a well-known smart-account implementation (null = unrecognized).",
+           "properties": {
+            "address": {
+             "type": "string"
+            },
+            "known": {
+             "type": [
+              "string",
+              "null"
+             ]
+            }
+           }
           },
           "proxy": {
            "type": [
@@ -5031,6 +5080,10 @@
           "summary"
          ],
          "properties": {
+          "degraded": {
+           "type": "boolean",
+           "description": "true when GoPlus (security database) was temporarily unavailable and the result rests on on-chain checks only; re-check later for a full result."
+          },
           "proxyNote": {
            "type": "string",
            "description": "Contracts only: proxy detection coverage; diamond (EIP-2535) proxies are not detected yet."
@@ -5096,6 +5149,21 @@
             "string",
             "null"
            ]
+          },
+          "delegate": {
+           "type": "object",
+           "description": "EIP-7702 delegated EOAs only: the delegate contract and its name when it is a well-known smart-account implementation (null = unrecognized).",
+           "properties": {
+            "address": {
+             "type": "string"
+            },
+            "known": {
+             "type": [
+              "string",
+              "null"
+             ]
+            }
+           }
           },
           "proxy": {
            "type": [
@@ -5224,7 +5292,7 @@
     ],
     "operationId": "wallet_risk_batch",
     "summary": "Batch wallet risk (1-20 addresses)",
-    "description": "Batch wallet / counterparty risk: 1-20 addresses in one call ($0.02), each with verdict go / caution / no-go, riskScore, grade, account type, label and reasons (same checks as blazar_wallet_risk, incl. address-poisoning look-alikes against knownAddresses). Use to screen a payout list, an allowlist or a set of counterparties.",
+    "description": "Batch wallet / counterparty risk: 1-20 addresses in one call ($0.02), each with verdict go / caution / no-go, riskScore, grade, account type, label and reasons (same checks as blazar_wallet_risk, incl. address-poisoning look-alikes against knownAddresses). Use to screen a payout list, an allowlist or a set of counterparties. Top-level go is a boolean: true only when every entry answered and is a go; goCount counts the go entries.",
     "parameters": [
      {
       "name": "addresses",
@@ -5289,7 +5357,12 @@
            "type": "integer"
           },
           "go": {
-           "type": "integer"
+           "type": "boolean",
+           "description": "true only when EVERY entry answered and is a go (same meaning as the single-item go). The count is goCount."
+          },
+          "goCount": {
+           "type": "integer",
+           "description": "Number of entries whose go is true."
           },
           "caution": {
            "type": "integer"
@@ -5484,7 +5557,12 @@
            "type": "integer"
           },
           "go": {
-           "type": "integer"
+           "type": "boolean",
+           "description": "true only when EVERY entry answered and is a go (same meaning as the single-item go). The count is goCount."
+          },
+          "goCount": {
+           "type": "integer",
+           "description": "Number of entries whose go is true."
           },
           "caution": {
            "type": "integer"
@@ -5616,7 +5694,7 @@
     ],
     "operationId": "token_price",
     "summary": "Token prices, 1-20 tokens (Polygon, Base, Ethereum)",
-    "description": "USD price for 1-20 tokens in one call on Polygon (default), Base or Ethereum, mixed chains allowed (\"base:0x...\", \"ethereum:LINK\"): price (DefiLlama, DexScreener fallback), total DEX liquidity, 24h volume and change, main pool, and the DEX-vs-aggregator price gap. Fast (~0.5-1.5 s, cached ~30 s). Use for valuations, watchlists and sanity checks before quoting. Read-only.",
+    "description": "USD price for 1-20 tokens in one call on Polygon (default), Base or Ethereum, mixed chains allowed (\"base:0x...\", \"ethereum:LINK\"): price (DefiLlama; fallbacks DexScreener, then GeckoTerminal, then on-chain V2 / V3 pool reads when DexScreener is rate-limited), total DEX liquidity, 24h volume and change, main pool, and the DEX-vs-aggregator price gap. Fast (~0.5-1.5 s, cached ~30 s). Use for valuations, watchlists and sanity checks before quoting. Read-only.",
     "parameters": [
      {
       "name": "tokens",
@@ -6679,7 +6757,7 @@
     ],
     "operationId": "cross_chain_compare_batch",
     "summary": "Where to trade, 1-5 tokens",
-    "description": "Batch WHERE TO TRADE: 1-5 tokens in one call ($0.02), each with bestChain, bestBySize, all-in cost in bps and go / no-go (same engine as blazar_cross_chain_compare), plus a bestChainTally. Use to route a basket or a watchlist to the cheapest chain.",
+    "description": "Batch WHERE TO TRADE: 1-5 tokens in one call ($0.02), each with bestChain, bestBySize, all-in cost in bps and go / no-go (same engine as blazar_cross_chain_compare), plus a bestChainTally. Use to route a basket or a watchlist to the cheapest chain. Top-level go is a boolean: true only when every entry answered and is a go; goCount counts the go entries.",
     "parameters": [
      {
       "name": "tokens",
@@ -6758,6 +6836,14 @@
          "properties": {
           "count": {
            "type": "integer"
+          },
+          "go": {
+           "type": "boolean",
+           "description": "true only when EVERY entry answered and is a go (same meaning as the single-item go). The count is goCount."
+          },
+          "goCount": {
+           "type": "integer",
+           "description": "Number of entries whose go is true."
           },
           "bestChainTally": {
            "type": "object"
@@ -7119,6 +7205,14 @@
          "properties": {
           "count": {
            "type": "integer"
+          },
+          "go": {
+           "type": "boolean",
+           "description": "true only when EVERY entry answered and is a go (same meaning as the single-item go). The count is goCount."
+          },
+          "goCount": {
+           "type": "integer",
+           "description": "Number of entries whose go is true."
           },
           "bestChainTally": {
            "type": "object"
@@ -8418,7 +8512,7 @@
     ],
     "operationId": "bridge_quote_batch",
     "summary": "Bridge quotes, 1-5 routes (quotes only)",
-    "description": "Batch bridge quotes: 1-5 routes in one call ($0.015) as \"fromChain:toChain:token:amount[:toToken]\" strings (e.g. base:polygon:USDC:1000), each with best, fastest, cost %, ETA and go / caution (same engine as blazar_bridge_quote). Use to pick the cheapest chain to fund, or to price several sizes. Quotes only.",
+    "description": "Batch bridge quotes: 1-5 routes in one call ($0.015) as \"fromChain:toChain:token:amount[:toToken]\" strings (e.g. base:polygon:USDC:1000), each with best, fastest, cost %, ETA and go / caution (same engine as blazar_bridge_quote). Use to pick the cheapest chain to fund, or to price several sizes. Quotes only. Top-level go is a boolean: true only when every entry answered and is a go; goCount counts the go entries.",
     "parameters": [
      {
       "name": "routes",
@@ -8526,7 +8620,12 @@
            "type": "integer"
           },
           "go": {
-           "type": "integer"
+           "type": "boolean",
+           "description": "true only when EVERY entry answered and is a go (same meaning as the single-item go). The count is goCount."
+          },
+          "goCount": {
+           "type": "integer",
+           "description": "Number of entries whose go is true."
           },
           "errors": {
            "type": "integer"
@@ -8975,7 +9074,12 @@
            "type": "integer"
           },
           "go": {
-           "type": "integer"
+           "type": "boolean",
+           "description": "true only when EVERY entry answered and is a go (same meaning as the single-item go). The count is goCount."
+          },
+          "goCount": {
+           "type": "integer",
+           "description": "Number of entries whose go is true."
           },
           "errors": {
            "type": "integer"
