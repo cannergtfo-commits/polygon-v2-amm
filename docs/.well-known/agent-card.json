@@ -3,7 +3,7 @@
  "description": "Polygon-first DeFi tools for agents: pre-trade go/no-go checks for any EVM token, BZB swaps via BlazarFeeRouter, any-token swaps via KyberSwap/LI.FI/Velora with token-safety checks, wallet portfolio, tx status, gas and approvals audit on Polygon, Base and Ethereum, plus Polygon staking, trading rewards, earning strategies and contract templates. Read-only tools and UNSIGNED transactions; no keys. Discovery card: the agent is reached over MCP (Streamable HTTP) and REST, not A2A messaging.",
  "url": "https://blazarforce.net/agents.html",
  "iconUrl": "https://blazarforce.net/bzb-icon.png",
- "version": "0.9.1",
+ "version": "0.9.9",
  "provider": {
   "organization": "BlazarForce",
   "url": "https://blazarforce.net"
@@ -25,7 +25,7 @@
    },
    {
     "uri": "https://www.x402.org/",
-    "description": "x402 v2 pay-per-call on 33 heavy tools: USDC on Base (eip155:8453), Polygon (eip155:137) or Solana (solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp), $0.0005-$0.04 per call, 3 free paid-tool calls/min per IP. EVM and Solana single-item tools are charged only on success; a non-mint is never charged. Solana batches are verified, mint-checked, then settled before run. Pricing: https://api.blazarforce.net/x402",
+    "description": "x402 v2 pay-per-call on 37 heavy tools: USDC on Base (eip155:8453), Polygon (eip155:137) or Solana (solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp), $0.0005-$0.04 per call, 3 free paid-tool calls/min per IP. EVM and Solana single-item tools are charged only on success; a non-mint is never charged. Solana batches are verified, mint-checked, then settled before run. Pricing: https://api.blazarforce.net/x402",
     "required": false
    }
   ]
@@ -70,6 +70,40 @@
    "examples": [
     "Is it safe to send USDC to 0x...?",
     "Check this payout list for risky addresses"
+   ]
+  },
+  {
+   "id": "presign-guard",
+   "name": "Pre-sign guard and approval exposure",
+   "description": "Check a tx or EIP-712 / Permit2 request before signing (decode, simulate, spender and recipient risk), list risky approvals with USD at risk and get unsigned revoke txs, and a Clanker / Zora launch verdict on Base. $0.005-$0.01 via x402. Never signs.",
+   "tags": [
+    "security",
+    "wallet",
+    "approvals",
+    "base",
+    "polygon",
+    "ethereum"
+   ],
+   "examples": [
+    "Is it safe to sign this Permit2 message?",
+    "Which of my approvals on Base should I revoke?",
+    "Is this Clanker token a go?"
+   ]
+  },
+  {
+   "id": "polymarket-pretrade",
+   "name": "Polymarket pre-trade check",
+   "description": "Before placing a Polymarket order: market open / resolved, UMA proposal and dispute state, order-book fill and slippage for your size, tick / minimum order, neg-risk and fee notes, liquidity red flags, and the trading wallet's pUSD balance and exchange approvals. Verdict go / caution / stop. $0.01 via x402. Read-only; never places or signs orders.",
+   "tags": [
+    "polymarket",
+    "prediction-markets",
+    "pre-trade",
+    "polygon",
+    "read-only"
+   ],
+   "examples": [
+    "Check a $50 Yes buy on this Polymarket market before I place it",
+    "Is this Polymarket market's resolution disputed?"
    ]
   },
   {

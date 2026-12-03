@@ -1,6 +1,6 @@
 {
  "plugin": "Blazar Polygon plugin",
- "version": "0.9.1",
+ "version": "0.9.9",
  "tools": [
   {
    "name": "blazar_overview",
@@ -1786,6 +1786,348 @@
     "required": [
      "from",
      "revokes"
+    ]
+   }
+  },
+  {
+   "name": "blazar_presign_guard",
+   "kind": "read",
+   "title": "Pre-sign guard: check a tx or EIP-712 signature before signing",
+   "description": "Pre-sign guard ($0.01): pass the unsigned EVM tx (to, data, value + from) or the EIP-712 typed-data request your agent is about to sign on Polygon, Base or Ethereum and get verdict go / caution / no-go with plain-language actions, risk flags and reasons. Decodes the calldata (ERC-20 / NFT / Permit2 / multicall, unknown selectors via openchain), simulates it with eth_simulateV1 to show real balance changes and hidden approvals, and profiles every spender, operator and recipient (GoPlus flags, EOA vs contract, EIP-7702 delegates, Sourcify verification, upgradeable proxies, fresh wallets, address-poisoning look-alikes against knownAddresses). Flags unlimited approvals, Permit2 / permit signatures to unknown spenders or fake Permit2 domains, setApprovalForAll, transfers to fresh or flagged addresses, unverified or proxy targets, Seaport zero / dust / unpriced listings, unrecognized marketplace orders, EIP-7702 authorizations (tx.authorizationList or typed) and drainer selectors. Wrapper calldata it cannot decode (Universal Router, Safe, deep multicalls) is judged on the simulation trace only. Read-only: never signs or sends.",
+   "rest": {
+    "method": "POST",
+    "path": "/v1/guard/presign"
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     },
+     "from": {
+      "description": "Wallet that would sign. Required for tx; for typedData it is checked against the signer named in the message.",
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$"
+     },
+     "tx": {
+      "description": "The unsigned EVM tx to check. Pass exactly one of tx or typedData.",
+      "type": "object",
+      "properties": {
+       "to": {
+        "description": "Target contract or recipient (null = contract creation).",
+        "anyOf": [
+         {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "data": {
+        "description": "Calldata (0x...), up to 32 KB. Omit or 0x for a plain transfer.",
+        "type": "string",
+        "maxLength": 65538,
+        "pattern": "^0x[0-9a-fA-F]*$"
+       },
+       "value": {
+        "description": "Native value in wei, decimal string. Default 0.",
+        "type": "string",
+        "pattern": "^\\d{1,78}$"
+       },
+       "authorizationList": {
+        "description": "EIP-7702 (type-4) authorizations in the tx, if any: each delegate is checked.",
+        "maxItems": 10,
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "address": {
+           "type": "string",
+           "pattern": "^0x[a-fA-F0-9]{40}$"
+          },
+          "chainId": {
+           "anyOf": [
+            {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 9007199254740991
+            },
+            {
+             "type": "string",
+             "pattern": "^\\d{1,20}$"
+            }
+           ]
+          },
+          "nonce": {
+           "anyOf": [
+            {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 9007199254740991
+            },
+            {
+             "type": "string",
+             "pattern": "^\\d{1,20}$"
+            }
+           ]
+          }
+         },
+         "required": [
+          "address"
+         ]
+        }
+       }
+      }
+     },
+     "typedData": {
+      "description": "An eth_signTypedData_v4 request (permit, Permit2, EIP-3009, Seaport order...). Pass exactly one of tx or typedData.",
+      "type": "object",
+      "properties": {
+       "domain": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "EIP-712 domain (name, version, chainId, verifyingContract)."
+       },
+       "types": {
+        "description": "EIP-712 types (optional; used only for display).",
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {
+         "maxItems": 40,
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "maxLength": 80
+           },
+           "type": {
+            "type": "string",
+            "maxLength": 80
+           }
+          },
+          "required": [
+           "name",
+           "type"
+          ]
+         }
+        }
+       },
+       "primaryType": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       },
+       "message": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "The message to be signed."
+       }
+      },
+      "required": [
+       "domain",
+       "primaryType",
+       "message"
+      ]
+     },
+     "knownAddresses": {
+      "description": "Your own address book: flags look-alike (address-poisoning) recipients and spenders.",
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$"
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "blazar_approval_exposure",
+   "kind": "build",
+   "title": "Approval exposure: risky allowances, USD at risk, revoke plan",
+   "description": "Approval exposure report with a revoke plan ($0.005): every open ERC-20, Permit2 and NFT operator approval of a wallet on Polygon, Base or Ethereum (GoPlus approval history plus the curated token x known-spender matrix, each re-read on-chain), a risk level per spender (flagged, plain-wallet spender, unverified or upgradeable contract, unlimited, stale), USD at risk = min(allowance, balance) x price, and ordered UNSIGNED revoke txs (approve(0), setApprovalForAll(false), Permit2 lockdown), riskiest first, each gas-estimated from the owner. Returns txs[] plus batch (EIP-5792); action is revoke (txs to sign), recheck (nothing to revoke but coverage was partial) or none. Never signs or sends.",
+   "rest": {
+    "method": "GET",
+    "path": "/v1/approvals/exposure"
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$",
+      "description": "Wallet whose open approvals to audit."
+     },
+     "chain": {
+      "description": "Chain: \"polygon\" (default, chain 137), \"base\" (8453) or \"ethereum\" (1). BZB / BlazarSwap tools are Polygon only.",
+      "type": "string",
+      "enum": [
+       "polygon",
+       "base",
+       "ethereum"
+      ]
+     },
+     "tokens": {
+      "description": "Extra token addresses to check against the known spenders (the GoPlus history and the curated list are always included). GET: comma-separated.",
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$"
+      }
+     },
+     "spenders": {
+      "description": "Extra spender addresses to check against every token. GET: comma-separated.",
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^0x[a-fA-F0-9]{40}$"
+      }
+     },
+     "includeNft": {
+      "description": "Also audit NFT setApprovalForAll operators (ERC-721 / ERC-1155). Default true.",
+      "type": "boolean"
+     },
+     "minRisk": {
+      "description": "Lowest risk level that gets a revoke tx. Default medium.",
+      "type": "string",
+      "enum": [
+       "critical",
+       "high",
+       "medium",
+       "low"
+      ]
+     },
+     "maxRevokes": {
+      "description": "Max revoke txs to build, riskiest first. Default 10.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+     }
+    },
+    "required": [
+     "owner"
+    ]
+   }
+  },
+  {
+   "name": "blazar_base_launch_verdict",
+   "kind": "read",
+   "title": "Clanker / Zora launch verdict on Base",
+   "description": "Clanker v4 / Zora launch verdict on Base ($0.01): for a token deployed by the Clanker v4 factory or a Zora coin, reads the launchpad's on-chain records (admin, extension supply held by airdrops or vaults and when it unlocks, LP locker and fee recipients, Zora payout recipient, owners and creator holdings), screens the creator (GoPlus flags, fresh wallet, serial launches in the last ~27h of factory events) and merges blazar_pretrade_check (honeypot, tax, holders, liquidity), with the launchpad's own Uniswap v4 pool read on-chain (PoolKey, StateView, LP positions; only a key that contains the token is credited) so liquidity never rests on a stray dust pool; a non-canonical v4 hook is flagged (at least caution). Returns verdict go / caution / no-go with grade, flags and reasons. Other tokens get NOT_A_LAUNCH (use blazar_token_verdict). Base only.",
+   "rest": {
+    "method": "GET",
+    "path": "/v1/launch/base"
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$",
+      "description": "Clanker v4 token or Zora coin address on Base."
+     },
+     "chain": {
+      "description": "Only \"base\" (8453).",
+      "type": "string",
+      "enum": [
+       "base"
+      ]
+     },
+     "sizeUsd": {
+      "description": "Trade size in USD for the merged pre-trade simulation. Default 50.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10000
+     }
+    },
+    "required": [
+     "token"
+    ]
+   }
+  },
+  {
+   "name": "blazar_polymarket_pretrade",
+   "kind": "read",
+   "title": "Polymarket pre-trade check (before you place an order)",
+   "description": "Polymarket pre-trade check ($0.01): run this before placing a Polymarket order. Pass the market (condition id, Gamma market id, market or event slug, or polymarket.com URL), outcome, side (buy / sell), size (USD or shares) and optionally limitPrice and the trading wallet (the Deposit / Proxy / Safe account wallet that holds pUSD). Returns verdict go / caution / stop with grade A-F, flags and reasons: market open / closing soon / paused / closed / resolved; UMA resolution lifecycle (proposed, disputed, challenged, flagged, paused; proposal against your side = stop) from the Data API and the on-chain UMA adapter + Optimistic Oracle; rules-text markers and dispute history; the order book (spread, depth, simulated fill, average price and slippage for your size), tick size and minimum order, neg-risk and augmented-Other markets, the taker fee estimate from the market's fee schedule; liquidity / 24h volume / stale-market red flags; and with a wallet: pUSD and USDC.e balance, pUSD allowances and outcome-token approvals for the right exchange (plus the Neg Risk Adapter on neg-risk markets) and the shares held for a sell. Every read is listed in reads.trace. Read-only: never places, signs or cancels orders and never uses keys. Polygon only.",
+   "rest": {
+    "method": "GET",
+    "path": "/v1/polymarket/pretrade"
+   },
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "market": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Condition id (0x + 64 hex), Gamma market id, market slug, event slug (slug case is kept as given: Gamma slugs are case-sensitive), or a polymarket.com URL. For an event slug with several markets, pass the market's name as outcome."
+     },
+     "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Outcome label, e.g. \"Yes\" / \"No\" / a team name, or the outcome's CLOB token id. With an event slug: the market name (e.g. \"25 bps increase\"), which means its Yes side."
+     },
+     "side": {
+      "type": "string",
+      "enum": [
+       "buy",
+       "sell"
+      ],
+      "description": "buy or sell the outcome."
+     },
+     "size": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 10000000,
+      "description": "Order size: USD (sizeIn usd) or shares (sizeIn shares)."
+     },
+     "sizeIn": {
+      "description": "Unit of size. Default usd for buy, shares for sell.",
+      "type": "string",
+      "enum": [
+       "usd",
+       "shares"
+      ]
+     },
+     "limitPrice": {
+      "description": "Limit price (0-1). Checked against the tick size; the part that does not cross rests on the book (maker). Omit for a market order.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+     },
+     "wallet": {
+      "description": "Trading wallet to check (the Polymarket account wallet that holds pUSD and shares, not necessarily the signer): balances, pUSD allowances, outcome-token approvals.",
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$"
+     }
+    },
+    "required": [
+     "market",
+     "outcome",
+     "side",
+     "size"
     ]
    }
   },

@@ -21,18 +21,15 @@ Use the `blazar-polygon` MCP server (Blazar Polygon plugin) when it is connected
 | Is this the best price? | `blazar_compare_venues` | `GET /v1/venues/compare` |
 | Limit order / TWAP (dry run) | `blazar_check_limit`, `blazar_plan_twap` | `GET /v1/bots/limit`, `GET /v1/bots/twap` |
 | Pre-trade cost gate (round trip at live gas; go only if expected move >= 2x break-even) | `blazar_trade_cost` | `GET /v1/bots/trade-cost` |
-| Which chain is cheapest to trade this token on (Polygon vs Base vs Ethereum, $100 / $1k / $10k all-in cost); batch up to 5 | `blazar_cross_chain_compare`, `blazar_cross_chain_compare_batch` | `GET /v1/cross-chain/compare`, `GET /v1/cross-chain/compare/batch` |
-| Bridge quote between Polygon, Base and Ethereum (best / fastest route, cost, ETA, move-and-swap; quotes only, never calldata); batch up to 5 | `blazar_bridge_quote`, `blazar_bridge_quote_batch` | `GET /v1/bridge/quote`, `GET /v1/bridge/quote/batch` |
-| Prices for up to 20 tokens on any chain | `blazar_token_price` | `GET /v1/price` |
 | Which chain is cheapest to trade this token on (Polygon vs Base vs Ethereum, optionally Solana; $100 / $1k / $10k all-in cost); batch up to 5 | `blazar_cross_chain_compare`, `blazar_cross_chain_compare_batch` | `GET /v1/cross-chain/compare`, `GET /v1/cross-chain/compare/batch` |
 | Bridge quote between Polygon, Base, Ethereum and Solana (best / fastest route, cost, ETA, move-and-swap; quotes only, never calldata); batch up to 5 | `blazar_bridge_quote`, `blazar_bridge_quote_batch` | `GET /v1/bridge/quote`, `GET /v1/bridge/quote/batch` |
-| Prices for up to 20 tokens on any EVM chain | `blazar_token_price` | `GET /v1/price` |
 | Solana pre-trade verdict (grade A-F, go / caution / no-go); batch up to 5 | `blazar_solana_token_verdict`, `blazar_solana_token_verdict_batch` | `GET /v1/solana/verdict`, `GET /v1/solana/verdict/batch` |
 | Solana mint / Token-2022 authority audit | `blazar_solana_mint_audit` | `GET /v1/solana/mint` |
 | Solana wallet / counterparty risk; batch up to 20 | `blazar_solana_wallet_risk`, `blazar_solana_wallet_risk_batch` | `GET /v1/solana/wallet-risk`, `GET /v1/solana/wallet-risk/batch` |
-| Sized Solana liquidity (Jupiter buy-then-sell; quotes only) | `blazar_solana_liquidity` | `GET /v1/solana/liquidity` |
-| Solana transfer / swap preflight (ATA / wrap / simulate; never creates or sends) | `blazar_solana_preflight` | `GET /v1/solana/preflight` |
-| Solana priority-fee / landing hint (no bundles) | `blazar_solana_priority_fee` | `GET /v1/solana/priority-fee` |
+| Sized Solana liquidity (Jupiter buy/sell quotes; quotes only) | `blazar_solana_liquidity` | `GET /v1/solana/liquidity` |
+| Solana transfer preflight (ATA / freeze / transfer hook; never creates or sends) | `blazar_solana_preflight` | `GET /v1/solana/preflight` |
+| Solana priority-fee hint (not a landing guarantee; does not submit txs) | `blazar_solana_priority_fee` | `GET /v1/solana/priority-fee` |
+| Prices for up to 20 tokens on any chain | `blazar_token_price` | `GET /v1/price` |
 | Grade any token A-F with go / no-go and live metrics (Base, Polygon, Ethereum); batch up to 5 | `blazar_token_verdict`, `blazar_token_verdict_batch` | `GET /v1/verdict`, `GET /v1/verdict/batch` |
 | Is this address safe to pay / approve? (sanctions, phishing, contract vs wallet, address poisoning); batch up to 20 | `blazar_wallet_risk`, `blazar_wallet_risk_batch` | `GET /v1/wallet-risk`, `GET /v1/wallet-risk/batch` |
 | Should I buy this token? One verdict: go / caution / no-go (any EVM token) | `blazar_pretrade_check` (or `blazar_rug_check`, `blazar_insider_check`, `blazar_liquidity_check`, `blazar_launch_screen`) | `GET /v1/pretrade`, `/v1/pretrade/rug`, `/insiders`, `/liquidity`, `/launch` |
@@ -49,11 +46,15 @@ Use the `blazar-polygon` MCP server (Blazar Polygon plugin) when it is connected
 | Did my tx land? Receipt, logs, revert reason | `blazar_tx_status` | `GET /v1/tx/status` |
 | Gas now, and what an action costs | `blazar_gas` | `GET /v1/gas` |
 | Audit / revoke approvals | `blazar_allowances`, `blazar_build_revoke` | `GET /v1/allowances`, `POST /v1/tx/revoke` |
+| About to sign a tx or a permit / Permit2 / EIP-712 message: is it safe? (decode, simulate, spender / recipient risk) | `blazar_presign_guard` | `POST /v1/guard/presign` |
+| Which approvals put this wallet at risk, how much USD, and the revoke txs (riskiest first) | `blazar_approval_exposure` | `GET /v1/approvals/exposure` |
+| Clanker v4 / Zora coin on Base: go or no-go? (airdrop unlocks, creator, serial launcher) | `blazar_base_launch_verdict` | `GET /v1/launch/base` |
+| About to place a Polymarket order: is the market open, is resolution contested, what fill / slippage / fee for my size, is my wallet funded and approved? | `blazar_polymarket_pretrade` | `GET /v1/polymarket/pretrade` |
 | One smart-wallet call for several txs (EIP-5792) | `blazar_batch_calls` (every build also returns `batch`) | `POST /v1/tx/batch` |
-| Which chains are supported (Polygon primary, Base, Ethereum) | `blazar_chains` | `GET /v1/chains` |
+| Which chains are supported (Polygon primary, Base, Ethereum; Solana on the tools above) | `blazar_chains` | `GET /v1/chains` |
 
 ## Chains
-Polygon (137) is the primary chain and the default. The general tools (`blazar_any_quote`, `blazar_build_any_swap`, `blazar_token_safety`, `blazar_portfolio`, `blazar_tx_status`, `blazar_gas`, `blazar_allowances`, `blazar_build_revoke`, `blazar_batch_calls`) also take `chain: "base"` (8453) or `chain: "ethereum"` (1). The native coin there is ETH; USD values come from DefiLlama (indicative). Base gas estimates exclude the small L1 data fee. On Ethereum, gas can exceed a small trade's value: run `blazar_gas` first. BZB, BBY, BlazarSwap, the BlazarFeeRouter, staking, trading rewards, NFTs and deploys are Polygon only; there is no BZB on Base or Ethereum and those swaps never earn trading rewards. A tx hash only exists on the chain it was sent to, so pass the same `chain` to `blazar_tx_status`.
+Polygon (137) is the primary chain and the default. The general tools (`blazar_any_quote`, `blazar_build_any_swap`, `blazar_token_safety`, `blazar_portfolio`, `blazar_tx_status`, `blazar_gas`, `blazar_allowances`, `blazar_build_revoke`, `blazar_batch_calls`) also take `chain: "base"` (8453) or `chain: "ethereum"` (1). The native coin there is ETH; USD values come from DefiLlama (indicative). Base gas estimates exclude the small L1 data fee. On Ethereum, gas can exceed a small trade's value: run `blazar_gas` first. BZB, BBY, BlazarSwap, the BlazarFeeRouter, staking, trading rewards, NFTs and deploys are Polygon only; there is no BZB on Base or Ethereum and those swaps never earn trading rewards. A tx hash only exists on the chain it was sent to, so pass the same `chain` to `blazar_tx_status`. Solana is supported on the Solana tools listed above and as a quote-only leg of `blazar_bridge_quote` and `blazar_cross_chain_compare` (no swap calldata, no signing). Payments may also settle in Solana USDC via x402 exact (PayAI).
 
 ## Which swap route
 - BZB or BBY on either side: `blazar_quote` then `blazar_build_swap` (BlazarFeeRouter). It compares BlazarSwap, QuickSwap V2 and Sushi V2 and is the only route that earns BZB trading rewards. `blazar_build_any_swap` refuses these pairs with `USE_BLAZAR_ROUTE`.

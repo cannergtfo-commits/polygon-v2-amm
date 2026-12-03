@@ -3,7 +3,7 @@
  "name": "net.blazarforce/blazar-polygon",
  "title": "Blazar Polygon plugin: BZB token, BlazarSwap DEX & trading rewards (Polygon)",
  "description": "Polygon-first swaps for agents: pre-trade go/no-go checks for any EVM token, BZB via BlazarFeeRouter (earns trading rewards) and any other token via KyberSwap/LI.FI/Velora on Polygon, Base and Ethereum; portfolio, tx status, gas, approvals, staking. Read-only + unsigned txs.",
- "version": "0.9.1",
+ "version": "0.9.9",
  "websiteUrl": "https://blazarforce.net/agents.html",
  "remotes": [
   {
@@ -415,6 +415,54 @@
    "name": "blazar_build_revoke",
    "kind": "unsigned",
    "description": "Build revoke txs (approve to 0), simulated. Build UNSIGNED revoke txs (approve(spender, 0)) on Polygon (default), Base or Ethereum (chain param) for 1-10 token/spender pairs, each simulated from the owner, with the current allowance and gas."
+  },
+  {
+   "name": "blazar_presign_guard",
+   "kind": "read",
+   "description": "Pre-sign guard: decode + simulate a tx or EIP-712 request, profile every spender / recipient, verdict go / caution / no-go. Never signs.",
+   "price": {
+    "usd": 0.01,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_approval_exposure",
+   "kind": "unsigned",
+   "description": "Open approvals with per-spender risk, USD at risk and ordered UNSIGNED revoke txs (ERC-20, Permit2, NFT operators).",
+   "price": {
+    "usd": 0.005,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_base_launch_verdict",
+   "kind": "read",
+   "description": "Clanker v4 / Zora coin verdict on Base: airdrop unlocks, LP locker, creator and serial-launch screen, merged pre-trade check.",
+   "price": {
+    "usd": 0.01,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "asset": "USDC",
+    "via": "x402"
+   }
+  },
+  {
+   "name": "blazar_polymarket_pretrade",
+   "kind": "read",
+   "description": "Polymarket pre-trade check: market state, UMA resolution lifecycle, book fill / slippage / fee for your size, wallet pUSD and approvals; verdict go / caution / stop. Never places or signs orders.",
+   "price": {
+    "usd": 0.01,
+    "scheme": "exact",
+    "network": "eip155:8453 or eip155:137 or solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "asset": "USDC",
+    "via": "x402"
+   }
   },
   {
    "name": "blazar_batch_calls",
