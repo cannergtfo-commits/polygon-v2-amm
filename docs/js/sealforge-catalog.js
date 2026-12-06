@@ -107,15 +107,15 @@ window.SEALFORGE_APPS = [
     name: "Dicebound Tales",
     kind: "game",
     icon: "dicebound-icon.png",
-    file: "DiceboundTales-1.1.3.apk",
-    href: "https://github.com/cannergtfo-commits/polygon-v2-amm/releases/download/blazar-apps/DiceboundTales-1.1.3.apk",
+    file: "DiceboundTales-1.2.0.apk",
+    href: "https://github.com/cannergtfo-commits/polygon-v2-amm/releases/download/blazar-apps/DiceboundTales-1.2.0.apk",
     match: "DiceboundTales",
-    version: "1.1.3",
-    size: "5.3 MB",
-    updated: "November 28, 2026",
+    version: "1.2.0",
+    size: "6.5 MB",
+    updated: "December 5, 2026",
     summary: "Offline text RPG with an automated narrator, branching tales in Thalorin, dice rolls, and a hero who levels up through missions.",
-    notes: "New in 1.1.3: Victory and Defeated pop-ups wait for every roll and animation to finish, and animations no longer replay; hits always deal at least 1 damage (no more -0); the Defeated screen shows the final HP. Sideload this debug-signed APK (package tales.dicebound.game, versionCode 5). You can install over 1.1.2. Android will ask before the install. Everything runs offline; no account and no wallet. Source and release notes: https://github.com/cannergtfo-commits/dicebound-tales/releases/tag/v1.1.3. This work includes material from the SRD 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.",
+    notes: "New in 1.2.0 — The Sleeping Star: the Emberhollow road, Hushwood goblins, Kragg's siege, and recruitable Kestra Thornvale. Board the Lantern and choose from 7 departure endings, then set out Starward to four planets at levels 3–10. Sideload this debug-signed APK (package tales.dicebound.game, versionCode 6). You can install over 1.1.3. Android will ask before the install. Everything runs offline; no account and no wallet. Source and release notes: https://github.com/cannergtfo-commits/dicebound-tales/releases/tag/v1.2.0. This work includes material from the SRD 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.",
     shots: ["dicebound/title.jpg", "dicebound/hero-profile.jpg", "dicebound/portrait-upload.jpg", "dicebound/hub-custom-portrait.jpg", "dicebound/story.jpg", "dicebound/combat.jpg", "dicebound/missions.jpg"],
-    sha256: "c9f60b69870ac8cfb357c5275d541924f2c52d43a898f814c1982bb61b6a85f7"
+    sha256: "7b8aa0540b42bb771ef27280589adfe3b3d1fb5406872b36b58619fd1e117f97"
   }
 ];
