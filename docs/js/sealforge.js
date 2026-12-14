@@ -38,8 +38,15 @@
   function builds(app) {
     return Array.isArray(app.downloads) && app.downloads.length ? app.downloads : null;
   }
-  // Card buttons: one per group (first item of each group), or one per download.
+  // Card buttons: items marked card: true (labelled "Group · Label"), else one per group
+  // (first item of each group), or one per download.
   function cardBuilds(list) {
+    var picked = list.filter(function (d) { return d.card; });
+    if (picked.length) {
+      return picked.map(function (d) {
+        return { label: (d.group ? d.group + " · " : "") + (d.cardLabel || d.label || "Download"), href: d.href };
+      });
+    }
     var seen = {};
     return list.filter(function (d) {
       if (!d.group) return true;
@@ -80,7 +87,8 @@
     } else if (app.href || app.file) actions += '<a class="' + (app.play ? 'ghost' : 'connect') + '" href="' + esc(hrefFor(app)) + '">Download APK</a>';
     actions += '<button class="ghost" type="button">Details</button></div>';
     body.innerHTML =
-      '<div class="app-copy"><b>' + esc(app.name) + "</b><small>" + esc(metaLine(app, false)) + "</small><em>" + esc(app.summary) + "</em></div>" +
+      '<div class="app-copy"><b>' + esc(app.name) + "</b><small>" + esc(metaLine(app, false)) + "</small><em>" + esc(app.summary) + "</em>" +
+      (app.hint ? '<em class="app-hint">' + esc(app.hint) + "</em>" : "") + "</div>" +
       actions;
     body.querySelector("button").addEventListener("click", function () { openSheet(app); });
     wrap.appendChild(art);
@@ -99,6 +107,11 @@
     document.getElementById("sheetName").textContent = app.name;
     document.getElementById("sheetMeta").textContent = metaLine(app, true);
     document.getElementById("sheetSummary").textContent = app.summary || "";
+    var hint = document.getElementById("sheetHint");
+    if (hint) {
+      hint.textContent = app.hint || "";
+      hint.hidden = !app.hint;
+    }
     document.getElementById("sheetNotes").textContent = app.notes || "";
     document.getElementById("sheetKind").textContent = kindLabel(app.kind);
     var shots = document.getElementById("sheetShots");

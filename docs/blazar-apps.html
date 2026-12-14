@@ -28,6 +28,7 @@
     .app-copy b{font-family:Syne,sans-serif;font-size:22px;letter-spacing:.04em}
     .app-copy small{color:var(--gold);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
     .app-copy em{color:var(--muted);font-style:normal;font-size:14px;line-height:1.45}
+    .app-copy em.app-hint,.sheet .lead.app-hint{color:var(--gold)}
     .app-actions{display:flex;gap:8px;flex-wrap:wrap}
     .app-actions a,.app-actions button{text-decoration:none}
     .empty{padding:8px 0 4px;color:var(--muted);line-height:1.5}
@@ -111,6 +112,7 @@
       </div>
       <div class="tags"><span id="sheetKind"></span></div>
       <p class="lead" id="sheetSummary"></p>
+      <p class="lead app-hint" id="sheetHint" hidden></p>
       <p class="notes" id="sheetNotes"></p>
       <div class="shots" id="sheetShots" hidden></div>
       <p class="hash" id="sheetHash" hidden></p>
@@ -132,8 +134,8 @@
       if (space && imgs.blazar) space.style.backgroundImage = "linear-gradient(180deg, rgba(3,7,18,.2), rgba(3,7,18,.78)), url(" + imgs.blazar + ")";
     })();
   </script>
-  <script src="js/sealforge-catalog.js?v=store36"></script>
-  <script src="js/bbc-miner.js?v=store36"></script>
-  <script src="js/sealforge.js?v=store36"></script>
+  <script src="js/sealforge-catalog.js?v=store37"></script>
+  <script src="js/bbc-miner.js?v=store37"></script>
+  <script src="js/sealforge.js?v=store37"></script>
 </body>
 </html>
