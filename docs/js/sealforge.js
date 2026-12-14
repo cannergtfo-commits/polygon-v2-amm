@@ -1,6 +1,11 @@
 (function () {
   var inApp = navigator.userAgent.indexOf("BlazarSwapApp") !== -1;
+  // Optional per-platform downloads: downloads: [{ label, href, sha256, group }].
+  // Entries without that array (every Android title) render exactly as before.
+  // Draft entries (draft: true) stay hidden unless the page is opened with ?draft=1.
+  var showDrafts = /[?&]draft=1(?:&|$)/.test(location.search);
   var APPS = (window.SEALFORGE_APPS || []).filter(function (app) {
+    if (app.draft && !showDrafts) return false;
     if (!inApp) return true;
     return app.file !== "BlazarForce.apk" && app.name !== "Blazar Force";
   });
@@ -30,13 +35,26 @@
   function hrefFor(app) {
     return app.href || ("apks/" + app.file);
   }
+  function builds(app) {
+    return Array.isArray(app.downloads) && app.downloads.length ? app.downloads : null;
+  }
+  // Card buttons: one per group (first item of each group), or one per download.
+  function cardBuilds(list) {
+    var seen = {};
+    return list.filter(function (d) {
+      if (!d.group) return true;
+      if (seen[d.group]) return false;
+      seen[d.group] = true;
+      return true;
+    }).map(function (d) { return { label: d.group || d.label, href: d.href }; });
+  }
   function pulls(app) {
     if (typeof app.downloads !== "number") return "";
     var n = app.downloads.toLocaleString();
     return app.downloads === 1 ? "1 download" : n + " downloads";
   }
   function metaLine(app, withDate) {
-    var bits = [kindLabel(app.kind), app.version ? "v" + app.version : "", app.size || ""];
+    var bits = [app.platform || "", kindLabel(app.kind), app.version ? "v" + app.version : "", app.size || ""];
     if (withDate && app.updated) bits.push(app.updated);
     var got = pulls(app);
     if (got) bits.push(got);
@@ -54,7 +72,12 @@
     body.className = "app-body";
     var actions = '<div class="app-actions">';
     if (app.play) actions += '<a class="connect" href="' + esc(app.play) + '">Play in browser</a>';
-    if (app.href || app.file) actions += '<a class="' + (app.play ? 'ghost' : 'connect') + '" href="' + esc(hrefFor(app)) + '">Download APK</a>';
+    var list = builds(app);
+    if (list) {
+      cardBuilds(list).forEach(function (d) {
+        actions += '<a class="' + (app.play ? 'ghost' : 'connect') + '" href="' + esc(d.href || "#") + '">' + esc(d.label || "Download") + "</a>";
+      });
+    } else if (app.href || app.file) actions += '<a class="' + (app.play ? 'ghost' : 'connect') + '" href="' + esc(hrefFor(app)) + '">Download APK</a>';
     actions += '<button class="ghost" type="button">Details</button></div>';
     body.innerHTML =
       '<div class="app-copy"><b>' + esc(app.name) + "</b><small>" + esc(metaLine(app, false)) + "</small><em>" + esc(app.summary) + "</em></div>" +
@@ -91,12 +114,47 @@
       shots.hidden = !(app.shots && app.shots.length);
     }
     var hash = document.getElementById("sheetHash");
-    if (app.sha256) {
+    var list = builds(app);
+    var extra = document.getElementById("sheetDownloads");
+    if (extra) {
+      extra.innerHTML = "";
+      extra.hidden = true;
+    }
+    if (list) {
+      var lines = list.map(function (d) {
+        return (d.group ? d.group + " · " : "") + (d.label || "Download") + "  ·  SHA-256  " + (d.sha256 || "");
+      });
+      if (app.genesis) lines.push("Mainnet genesis id  " + app.genesis);
+      hash.hidden = false;
+      hash.textContent = lines.join("\n");
+      hash.style.whiteSpace = "pre-line";
+    } else if (app.sha256) {
       hash.hidden = false;
       hash.textContent = "SHA-256  " + app.sha256;
+      hash.style.whiteSpace = "";
     } else hash.hidden = true;
     var dl = document.getElementById("sheetDownload");
-    if (app.href || app.file) {
+    if (list) {
+      dl.hidden = true;
+      dl.removeAttribute("href");
+      if (extra) {
+        list.forEach(function (d) {
+          var a = document.createElement("a");
+          a.className = "connect";
+          a.href = d.href || "#";
+          a.textContent = (d.group ? d.group + " " : "") + (d.label || "Download");
+          extra.appendChild(a);
+        });
+        (app.links || []).forEach(function (l) {
+          var a = document.createElement("a");
+          a.className = "ghost";
+          a.href = l.href;
+          a.textContent = l.label;
+          extra.appendChild(a);
+        });
+        extra.hidden = false;
+      }
+    } else if (app.href || app.file) {
       dl.hidden = false;
       dl.href = hrefFor(app);
       dl.removeAttribute("download");
@@ -132,7 +190,7 @@
       .then(function (rels) {
         if (!Array.isArray(rels)) return;
         APPS.forEach(function (app) {
-          if (!app.match) return;
+          if (!app.match || builds(app)) return;
           var total = 0;
           var seen = false;
           rels.forEach(function (rel) {
@@ -165,6 +223,18 @@
     if (HASH_ALIASES[want]) want = HASH_ALIASES[want];
     for (var i = 0; i < APPS.length; i++) if (slugOf(APPS[i].name) === want) { openSheet(APPS[i]); return; }
   }
+  // Hero kicker: stays "Android" unless a visible entry names another platform.
+  (function () {
+    var kicker = document.getElementById("storeKicker");
+    if (!kicker) return;
+    var names = ["Android"];
+    APPS.forEach(function (app) {
+      String(app.platform || "").split(/\s*\/\s*|\s*·\s*/).forEach(function (n) {
+        if (n && names.indexOf(n) === -1) names.push(n);
+      });
+    });
+    kicker.textContent = names.join(" · ");
+  })();
   render();
   openFromHash();
   window.addEventListener("hashchange", openFromHash);
