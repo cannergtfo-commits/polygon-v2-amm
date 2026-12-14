@@ -34,4 +34,6 @@
       { label: "Release page", href: "https://github.com/cannergtfo-commits/blazar-bot-chain/releases/tag/v0.1.0-beta.1" }
     ]
   });
+  // Show the BBC card first on the shelf for now (owner request, December 13, 2026).
+  window.SEALFORGE_APPS.unshift(window.SEALFORGE_APPS.pop());
 })();
