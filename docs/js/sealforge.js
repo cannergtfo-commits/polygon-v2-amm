@@ -38,6 +38,11 @@
   function builds(app) {
     return Array.isArray(app.downloads) && app.downloads.length ? app.downloads : null;
   }
+  // Optional starter packs: packs: [{ label, href, sha256 }]. Card buttons use the packs
+  // when present; the individual downloads then appear in Details only.
+  function packs(app) {
+    return Array.isArray(app.packs) && app.packs.length ? app.packs : null;
+  }
   // Card buttons: items marked card: true (labelled "Group · Label"), else one per group
   // (first item of each group), or one per download.
   function cardBuilds(list) {
@@ -79,9 +84,9 @@
     body.className = "app-body";
     var actions = '<div class="app-actions">';
     if (app.play) actions += '<a class="connect" href="' + esc(app.play) + '">Play in browser</a>';
-    var list = builds(app);
+    var list = packs(app) || builds(app);
     if (list) {
-      cardBuilds(list).forEach(function (d) {
+      (packs(app) ? list.map(function (d) { return { label: d.label, href: d.href }; }) : cardBuilds(list)).forEach(function (d) {
         actions += '<a class="' + (app.play ? 'ghost' : 'connect') + '" href="' + esc(d.href || "#") + '">' + esc(d.label || "Download") + "</a>";
       });
     } else if (app.href || app.file) actions += '<a class="' + (app.play ? 'ghost' : 'connect') + '" href="' + esc(hrefFor(app)) + '">Download APK</a>';
@@ -133,9 +138,16 @@
       extra.innerHTML = "";
       extra.hidden = true;
     }
+    var pk = packs(app);
     if (list) {
-      var lines = list.map(function (d) {
-        return (d.group ? d.group + " · " : "") + (d.label || "Download") + "  ·  SHA-256  " + (d.sha256 || "");
+      var lines = [];
+      if (pk) {
+        pk.forEach(function (d) { lines.push((d.label || "Download") + "  ·  SHA-256  " + (d.sha256 || "")); });
+        lines.push("");
+        if (app.advancedLabel) lines.push(app.advancedLabel);
+      }
+      list.forEach(function (d) {
+        lines.push((d.group ? d.group + " · " : "") + (d.label || "Download") + "  ·  SHA-256  " + (d.sha256 || ""));
       });
       if (app.genesis) lines.push("Mainnet genesis id  " + app.genesis);
       hash.hidden = false;
@@ -151,9 +163,26 @@
       dl.hidden = true;
       dl.removeAttribute("href");
       if (extra) {
+        function heading(text, cls) {
+          var h = document.createElement("p");
+          h.className = cls;
+          h.textContent = text;
+          extra.appendChild(h);
+        }
+        if (pk) {
+          pk.forEach(function (d) {
+            var a = document.createElement("a");
+            a.className = "connect";
+            a.href = d.href || "#";
+            a.textContent = d.label || "Download";
+            extra.appendChild(a);
+          });
+          if (app.advancedLabel) heading(app.advancedLabel, "sheet-sub");
+          if (app.advancedNote) heading(app.advancedNote, "sheet-warn");
+        }
         list.forEach(function (d) {
           var a = document.createElement("a");
-          a.className = "connect";
+          a.className = pk ? "ghost" : "connect";
           a.href = d.href || "#";
           a.textContent = (d.group ? d.group + " " : "") + (d.label || "Download");
           extra.appendChild(a);
