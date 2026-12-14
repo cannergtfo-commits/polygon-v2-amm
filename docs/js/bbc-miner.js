@@ -18,14 +18,14 @@
     version: "0.1.0-beta.1 beta",
     updated: "December 13, 2026",
     summary: "Run your own Blazar Bot Chain node and mine BBC on Windows or Linux. Fair launch, post-quantum signatures, built-in wallet.",
-    hint: "Unzip, run start-node, then start-miner-ui.",
-    notes: "Each starter pack has the node, the miner app, the command-line miner, a mainnet node.toml, launchers and a README. Beta (prerelease), not code-signed: check the pack against its SHA-256 below, and check that your node's genesis id matches the mainnet genesis id below. Linux GPU users: the GPU pack includes the Linux CPU node. Back up your wallet file and password; there is no recovery. Quick start and source: https://github.com/cannergtfo-commits/blazar-bot-chain. Techno's wallet app: coming soon.",
+    hint: "Unzip, run setup, then open BBC Node and BBC Miner from your desktop.",
+    notes: "Each starter pack has the node, the miner app, the command-line miner, a mainnet node.toml, launchers, a setup script for desktop shortcuts and a README. Beta (prerelease), not code-signed: check the pack against its SHA-256 below, and check that your node's genesis id matches the mainnet genesis id below. Linux GPU users: the GPU pack includes the Linux CPU node. Back up your wallet file and password; there is no recovery. Quick start and source: https://github.com/cannergtfo-commits/blazar-bot-chain. Techno's wallet app: coming soon.",
     license: "MIT",
     genesis: "738bb68601a098ef8b43da612ea0ffd414ddccbb2d5372c822780c050f2991bd",
     packs: [
-      { label: "Windows · Node + App", href: P + "BBC-Miner-Node-Windows-0.1.0-beta.1.zip", sha256: "752c467c4757901e3617aff54df359824fa701358d18031e8adb43f16f6cbdcd" },
-      { label: "Linux · Node + App", href: P + "BBC-Miner-Node-Linux-CPU-0.1.0-beta.1.tar.gz", sha256: "4a7cf86f127aead2e0fae0d14b56f89df12e6a6339fa151cafdddefad8d87e8a" },
-      { label: "Linux GPU · Node + App", href: P + "BBC-Miner-Node-Linux-GPU-0.1.0-beta.1.tar.gz", sha256: "11375da61f66fc6c1e7c9a65c3bb577d47e4b5e8a1b087d75e1c7155ec5ad188" }
+      { label: "Windows · Node + App", href: P + "BBC-Miner-Node-Windows-0.1.0-beta.1.zip", sha256: "b50e4b0341b035919c58901c621901a3560dd06c662ff8b4c8f69cc8738dfdaf" },
+      { label: "Linux · Node + App", href: P + "BBC-Miner-Node-Linux-CPU-0.1.0-beta.1.tar.gz", sha256: "d5e4f00cac4bad0522a73736f8581dce1390b58279e31e40295a9956ea661d5c" },
+      { label: "Linux GPU · Node + App", href: P + "BBC-Miner-Node-Linux-GPU-0.1.0-beta.1.tar.gz", sha256: "9ad87804d028b69fc22cc66579259e1bac64bdaab0ed3b5fb50c128a1ef758ab" }
     ],
     advancedLabel: "Individual files (advanced)",
     advancedNote: "A bare bbc-node with no config runs regtest, not mainnet. Use the starter pack, or run bbc-node --config node.toml (network = \"mainnet\") or bbc-node --network mainnet.",
