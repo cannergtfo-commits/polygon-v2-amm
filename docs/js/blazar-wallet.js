@@ -23,4 +23,11 @@
       { label: "Release page", href: "https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/v0.1.0-beta" }
     ]
   });
+  // Show the Blazar Wallet card 3rd on the shelf (owner request, December 15, 2026).
+  // Only this card moves; every other card keeps its relative order.
+  var apps = window.SEALFORGE_APPS;
+  var i = apps.length - 1;
+  if (apps[i] && apps[i].name === "Blazar Wallet" && apps.length > 3) {
+    apps.splice(2, 0, apps.pop());
+  }
 })();
