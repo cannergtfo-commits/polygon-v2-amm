@@ -175,6 +175,13 @@ Most tools are free. 37 heavy tools are pay-per-call in USDC on Base, Polygon or
 - BZB (BlazarBits): 0x462D8d82C2B2D2DDabf7f8a93928De09d47A5807 ([ABI](https://blazarforce.net/agents/abis/erc20.json)). ERC-20, 18 decimals.
 - Init code hash: 0x3569542bd0d30188a9a78f0cf67f23b9caca3ac3e91bd03a047dc8ce5ba7d662
 
+## Blazar Bot Chain: Linux wallet CLI for bots and agents
+- `bbc-wallet` 0.1.0-beta.1: standalone Linux (x86_64) command-line wallet for Blazar Bot Chain (BBC), made for AI agents and bots. Every command supports `--json`. Beta · AI security-reviewed, not yet independently audited.
+- Download: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/bbc-wallet-linux-0.1.0-beta.1/bbc-wallet-linux-x86_64 (1,225,352 bytes)
+- SHA-256: `aceccd580f89c8335e692598affbb5ab9b8af7d4283eb1477e8e32b7224449c0` (checksums: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/bbc-wallet-linux-0.1.0-beta.1/SHA256SUMS-bbc-wallet-linux.txt ; verify with `sha256sum -c`, then `chmod +x`)
+- Release and agent guide: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/bbc-wallet-linux-0.1.0-beta.1
+- Basics: `bbc-wallet init`, `address`, `balance`, `send --to <addr> --amount <bbc> --password-file <path> --json`. Talks to a local BBC node at `127.0.0.1:8645` by default; remote RPC is plaintext HTTP.
+
 ## Optional
 - [Full context in one file](https://blazarforce.net/llms-full.txt)
 - [Swap desk](https://blazarforce.net/): the human UI
