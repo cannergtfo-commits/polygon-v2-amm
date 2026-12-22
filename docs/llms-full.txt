@@ -180,6 +180,10 @@ Most tools are free. 37 heavy tools are pay-per-call in USDC on Base, Polygon or
 - Download: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/bbc-wallet-linux-0.1.0-beta.1/bbc-wallet-linux-x86_64 (1,225,352 bytes)
 - SHA-256: `aceccd580f89c8335e692598affbb5ab9b8af7d4283eb1477e8e32b7224449c0` (checksums: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/bbc-wallet-linux-0.1.0-beta.1/SHA256SUMS-bbc-wallet-linux.txt ; verify with `sha256sum -c`, then `chmod +x`)
 - Release and agent guide: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/bbc-wallet-linux-0.1.0-beta.1
+- Basic UI for people: `bbc-wallet-ui` is a simple browser wallet for people on Linux (loopback only), in the same release as the unchanged CLI binary. Create or unlock a wallet, see BBC balance and asset holdings, send BBC or an asset after a confirmation screen, check transaction status.
+- UI download: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/bbc-wallet-linux-0.1.0-beta.1-ui/bbc-wallet-ui-linux-x86_64 (1,232,928 bytes)
+- UI SHA-256: `7547efdfbc14f7fa8b1971ce14c7d127dc95dd5416468a7967db61c9ed493939` (checksums: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/bbc-wallet-linux-0.1.0-beta.1-ui/SHA256SUMS.txt ; that file also lists the unpublished source archive, so verify with `sha256sum -c --ignore-missing`, then `chmod +x`)
+- UI release and guide: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/bbc-wallet-linux-0.1.0-beta.1-ui ; guide: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/bbc-wallet-linux-0.1.0-beta.1-ui/README-linux-wallet-ui.md
 - Basics: `bbc-wallet init`, `address`, `balance`, `send --to <addr> --amount <bbc> --password-file <path> --json`. Talks to a local BBC node at `127.0.0.1:8645` by default; remote RPC is plaintext HTTP.
 
 ## Optional
