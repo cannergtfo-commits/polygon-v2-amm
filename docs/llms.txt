@@ -216,6 +216,7 @@ Most tools are free. 37 heavy tools are pay-per-call in USDC on Base, Polygon or
 ## Optional
 - [Full context in one file](https://blazarforce.net/llms-full.txt)
 - [BBC homepage](https://blazarforce.net/): Blazar Bot Chain (BBC) human home
-- [Swap desk](https://blazarforce.net/bzb.html): preserved swap UI (planned later at bzb.blazarforce.net)
+- [Swaps](https://blazarforce.net/bzb.html): BlazarSwap page on blazarforce.net
+- [App store](https://blazarforce.net/blazar-apps.html): miner, node, pool miner, wallet, and other apps
 - [PolyPump](https://launch.blazarforce.net/): token launches on Polygon (bonding curve to QuickSwap V2)
 - [Seal Forge](https://play.blazarforce.net/): BlazarForce game

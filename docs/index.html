@@ -62,6 +62,7 @@
       <a href="#agents">Agents</a>
       <a href="#lore">Lore</a>
       <a href="whitepaper/BBC-Whitepaper-v0.1.pdf">Whitepaper</a>
+      <a href="bzb.html">Swaps</a>
       <a class="primary" href="blazar-apps.html">App store</a>
     </nav>
   </header>
@@ -81,7 +82,7 @@
           <a class="btn" href="whitepaper/BBC-Whitepaper-v0.1.pdf">Read the whitepaper</a>
           <a class="btn" href="#agents">Agent start facts</a>
         </div>
-        <p class="fine" style="margin-top:14px">App store today: <a href="https://blazarforce.net/blazar-apps.html">https://blazarforce.net/blazar-apps.html</a>. After the owner sets up the subdomain, the same store is planned at <span class="mono">app.blazarforce.net</span>. Swaps moved to <a href="bzb.html">/bzb.html</a> (planned later at <span class="mono">bzb.blazarforce.net</span>).</p>
+        <p class="fine" style="margin-top:14px">App store: <a href="blazar-apps.html">blazar-apps.html</a>. Swaps: <a href="bzb.html">bzb.html</a>.</p>
       </div>
       <aside class="hero-panel" aria-label="Network facts">
         <div class="stat-grid">
@@ -139,7 +140,7 @@
     <section id="downloads" class="reveal">
       <p class="kicker">App store</p>
       <h2>Download the miner, node, pool miner, and wallet</h2>
-      <p class="lead">The Blazar Apps shelf lists Windows and Linux builds with published SHA-256 checksums. Keep using <a href="https://blazarforce.net/blazar-apps.html">blazarforce.net/blazar-apps.html</a> until <span class="mono">app.blazarforce.net</span> is set up.</p>
+      <p class="lead">The Blazar Apps shelf lists Windows and Linux builds with published SHA-256 checksums. Open the app store at <a href="blazar-apps.html">blazar-apps.html</a>.</p>
       <div class="cta">
         <a class="btn primary" href="blazar-apps.html">Open the app store</a>
         <a class="btn" href="blazar-apps.html#bbc">BBC section of the store</a>
@@ -174,9 +175,9 @@
     </section>
 
     <section id="slides" class="reveal">
-      <p class="kicker">Pinned overview</p>
-      <h2>Ten slides from the BBC overview</h2>
-      <p class="lead">Use the arrows, thumbnails, keyboard, or a swipe. Slide 4 is a 13 Dec 2026 snapshot, not live chain height.</p>
+      <p class="kicker">Overview and whitepaper slides</p>
+      <h2>25 slides from the BBC overview</h2>
+      <p class="lead">Use the arrows, thumbnails, keyboard, or a swipe. Slides 4 and 22 are 13 Dec 2026 snapshots, not live chain height.</p>
       <div class="viewer">
         <div class="stage" id="slideStage">
           <img id="slideImg" src="slides/bbc/slide-01.jpg" alt="Blazar Bot Chain (BBC)" />
@@ -187,7 +188,7 @@
               <div class="fine" id="slideNote">Layer-1 proof of work, post-quantum, beta mainnet.</div>
             </div>
             <div>
-              <span class="fine" id="slideCount">1 / 10</span>
+              <span class="fine" id="slideCount">1 / 25</span>
               <button class="btn" id="slideNext" type="button">Next</button>
             </div>
           </div>
@@ -195,7 +196,7 @@
         <div class="thumbs" id="slideThumbs" aria-label="Slide thumbnails"></div>
       </div>
       <noscript>
-        <p class="fine">JavaScript is off. The ten slides are listed here in order.</p>
+        <p class="fine">JavaScript is off. The 25 slides are listed here in order.</p>
         <ol>
           <li><img src="slides/bbc/slide-01.jpg" alt="Slide 1: Blazar Bot Chain (BBC)" /></li>
           <li><img src="slides/bbc/slide-02.png" alt="Slide 2: overview" /></li>
@@ -207,6 +208,21 @@
           <li><img src="slides/bbc/slide-08.png" alt="Slide 8: whitepaper contents" /></li>
           <li><img src="slides/bbc/slide-09.png" alt="Slide 9: executive summary" /></li>
           <li><img src="slides/bbc/slide-10.png" alt="Slide 10: why BBC" /></li>
+          <li><img src="slides/bbc/slide-11.png" alt="Slide 11: Consensus and mining" /></li>
+          <li><img src="slides/bbc/slide-12.png" alt="Slide 12: Consensus and mining, continued" /></li>
+          <li><img src="slides/bbc/slide-13.png" alt="Slide 13: Cryptography" /></li>
+          <li><img src="slides/bbc/slide-14.png" alt="Slide 14: Accounts, transactions and fees" /></li>
+          <li><img src="slides/bbc/slide-15.png" alt="Slide 15: Smart contracts and the VM" /></li>
+          <li><img src="slides/bbc/slide-16.png" alt="Slide 16: Permissionless app stores" /></li>
+          <li><img src="slides/bbc/slide-17.png" alt="Slide 17: Agents" /></li>
+          <li><img src="slides/bbc/slide-18.png" alt="Slide 18: Agents, continued" /></li>
+          <li><img src="slides/bbc/slide-19.png" alt="Slide 19: The miner and wallet app" /></li>
+          <li><img src="slides/bbc/slide-20.jpg" alt="Slide 20: The miner and wallet app, continued" /></li>
+          <li><img src="slides/bbc/slide-21.png" alt="Slide 21: Atomic-swap wallet and DEX status" /></li>
+          <li><img src="slides/bbc/slide-22.png" alt="Slide 22: Live network stats" /></li>
+          <li><img src="slides/bbc/slide-23.png" alt="Slide 23: Security" /></li>
+          <li><img src="slides/bbc/slide-24.png" alt="Slide 24: Roadmap" /></li>
+          <li><img src="slides/bbc/slide-25.png" alt="Slide 25: Disclaimers" /></li>
         </ol>
       </noscript>
     </section>
@@ -310,13 +326,12 @@ bbc-pool-miner --pool pool.blazarforce.net:3334 --address bbc1… --backend cpu<
       <div class="links">
         <a href="https://explorer.blazarforce.net/"><b>Explorer</b><small>Read-only chain view at explorer.blazarforce.net</small></a>
         <a href="https://pool.blazarforce.net/"><b>Mining pool</b><small>Live pool dashboard and payout lookup</small></a>
-        <a href="blazar-apps.html"><b>App store</b><small>Current URL blazar-apps.html. Future host app.blazarforce.net after DNS setup.</small></a>
+        <a href="blazar-apps.html"><b>App store</b><small>Download the miner, node, pool miner, wallet, and other apps</small></a>
         <a href="https://github.com/cannergtfo-commits/blazar-bot-chain"><b>BBC GitHub</b><small>Node, miner, spec, and releases</small></a>
         <a href="whitepaper/BBC-Whitepaper-v0.1.pdf"><b>Whitepaper v0.1</b><small>Draft PDF served from /whitepaper/BBC-Whitepaper-v0.1.pdf</small></a>
-        <a href="bzb.html"><b>Swaps</b><small>Preserved swap desk. Planned later at bzb.blazarforce.net</small></a>
+        <a href="bzb.html"><b>Swaps</b><small>BlazarSwap desk at bzb.html</small></a>
         <a href="bbc-llms.txt"><b>bbc-llms.txt</b><small>Short machine index for miners and builders</small></a>
         <a href="agents.html"><b>Polygon agent tools</b><small>Existing agents page on this site</small></a>
-        <a href="PREVIEW-SUBDOMAINS.md"><b>Subdomain plan</b><small>Owner steps for bzb and app hosts. Not live yet.</small></a>
       </div>
       <div class="disclaimer">
         <strong>Beta software.</strong> AI security-reviewed, not independently audited. Funds can be lost. Nothing here is financial advice, and no earnings, price, or value is promised. CPU mining is easy to start, slow to earn. Verify every download.
@@ -325,7 +340,7 @@ bbc-pool-miner --pool pool.blazarforce.net:3334 --address bbc1… --backend cpu<
   </main>
 
   <footer class="site-footer">
-    Blazar Bot Chain (BBC) · chain id 3149922305 · <a href="bbc-llms.txt">bbc-llms.txt</a> · <a href="llms.txt">llms.txt</a> · <a href="blazar-apps.html">app store</a>
+    Blazar Bot Chain (BBC) · chain id 3149922305 · <a href="bbc-llms.txt">bbc-llms.txt</a> · <a href="llms.txt">llms.txt</a> · <a href="bzb.html">Swaps</a> · <a href="blazar-apps.html">App store</a>
   </footer>
   <script src="js/bbc-home.js"></script>
 </body>
