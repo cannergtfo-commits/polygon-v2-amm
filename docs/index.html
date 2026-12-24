@@ -3,562 +3,330 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BlazarSwap</title>
+  <title>Blazar Bot Chain (BBC) · fair-launch proof-of-work chain for agents, miners, and builders</title>
+  <meta name="description" content="Blazar Bot Chain (BBC) is a beta, fair-launch, post-quantum proof-of-work layer-1 for AI agents, miners, and game and app builders. Chain id 3149922305. AI security-reviewed, not independently audited." />
+  <link rel="canonical" href="https://blazarforce.net/" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="css/style.css?v=desk1" />
-  <style>
-    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .wallet-menu{position:relative}
-    .wallet-drop{position:absolute;right:0;top:calc(100% + 8px);min-width:168px;padding:6px;background:rgba(6,12,28,.96);border:1px solid var(--stroke);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);z-index:40}
-    .wallet-drop button{width:100%;text-align:left;font-family:Syne,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:transparent;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}
-    .wallet-drop button:hover{background:rgba(62,224,255,.12);color:var(--cyan)}
-    .seal-btn{position:static;left:auto;top:auto;transform:none;display:flex;align-items:center;height:40px;max-width:180px;padding:0;border:0;background:transparent;z-index:6;line-height:0}
-    .seal-btn img{height:40px;width:auto;max-width:100%;object-fit:contain;display:block}
-    .head-links{display:flex;align-items:center;gap:8px}
-    .desk{width:100%;margin:0}
-    .desk-live .tabs{display:flex}
-    .trade-row{display:grid;grid-template-columns:minmax(340px,520px) minmax(0,1fr);gap:18px;align-items:stretch}
-    .chart-wrap{margin:0;min-width:0}
-    .chart-frame{position:relative;height:520px;min-height:520px;background:#030712;overflow:hidden}
-    .chart-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#030712;opacity:0;transition:opacity .32s ease;pointer-events:none}
-    .chart-frame iframe.live{opacity:1;pointer-events:auto}
-    .chart-frame.pending iframe.live{opacity:.62}
-    .chart-empty{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted);opacity:0;transition:opacity .32s ease}
-    .chart-frame.show-empty iframe{opacity:0;pointer-events:none}
-    .chart-frame.show-empty .chart-empty{opacity:1}
-    .chart-meta,.chart-note,.fine p,.status{color:var(--muted);font-size:13px;line-height:1.45}
-    .chart-note{margin-top:8px}
-    .pane[hidden],.trade-row[hidden]{display:none!important}
-    .slip-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-    .slip-picks{display:inline-flex;align-items:center;gap:6px}
-    .slip-picks button{font-family:Sora,sans-serif;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--stroke);border-radius:999px;padding:4px 8px;cursor:pointer}
-    .slip-picks button.on{color:#021018;background:linear-gradient(90deg,#3ee0ff,#7af);border-color:transparent}
-    .slip-input{width:58px!important;max-width:58px;font-size:14px!important;font-weight:600;margin:0!important;padding:4px 6px!important;background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:8px;color:var(--text)}
-    .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
-    .stats-grid article{border:1px solid var(--stroke);border-radius:16px;padding:12px;background:rgba(0,0,0,.22);min-width:0}
-    .stats-grid b{display:block;font-family:Sora,sans-serif;font-size:18px;font-weight:600;word-break:break-word}
-    .stats-grid small{color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-size:11px}
-    .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-    .actions .primary,.actions .ghost{width:100%}
-    details.fine{margin:12px 0;color:var(--muted);font-size:13px}
-    details.fine summary{cursor:pointer;color:var(--cyan);font-family:Syne,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
-    .board-wrap{overflow:auto;border:1px solid var(--stroke);border-radius:16px}
-    table.board{width:100%;border-collapse:collapse;font-size:13px}
-    table.board th,table.board td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--stroke);white-space:nowrap}
-    table.board th{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
-    .row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
-    select,input.amt{width:100%}
-    .leg select{width:auto;max-width:46%}
-    .tok-pick{position:relative;flex:none}
-    .tok-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-    .tok-btn{display:inline-flex;align-items:center;gap:8px;min-width:108px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);color:var(--text);border-radius:12px;padding:6px 10px;cursor:pointer;font-family:Sora,sans-serif;font-size:14px}
-    .tok-btn img,.tok-row img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#111;flex:none}
-    .tok-btn img[hidden],.tok-row img[hidden]{display:none}
-    .tok-menu{position:absolute;right:0;top:calc(100% + 6px);width:min(280px,70vw);max-height:340px;overflow:auto;background:rgba(6,12,28,.98);border:1px solid var(--stroke);border-radius:14px;z-index:40;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
-    .tok-search{width:100%;margin:0 0 8px;padding:8px 10px;font-size:14px;font-weight:500;background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:10px;color:var(--text)}
-    .tok-row{display:flex;gap:8px;width:100%;align-items:center;background:transparent;border:0;color:var(--text);padding:7px 6px;border-radius:10px;cursor:pointer;text-align:left}
-    .tok-row span{display:flex;flex-direction:column;min-width:0}
-    .tok-row b{font-size:13px;font-weight:600}
-    .tok-row small{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .tok-row:hover{background:rgba(62,224,255,.12)}
-    .tok-menu{width:min(320px,78vw)}
-    .tok-row .tok-meta{flex:1;min-width:0}
-    .tok-bal{margin-left:auto;flex:none;font-size:12px;font-variant-numeric:tabular-nums;color:var(--cyan);padding-left:8px;white-space:nowrap}
-    .pos-card{border:1px solid var(--stroke);border-radius:16px;padding:12px;margin-top:10px;background:rgba(0,0,0,.22)}
-    .pos-card h4{font-family:Sora,sans-serif;font-size:15px;font-weight:600;margin:0 0 6px}
-    .pos-meta{color:var(--muted);font-size:13px;line-height:1.4}
-    .pos-slide{display:flex;align-items:center;gap:10px;margin:10px 0}
-    .pos-slide input[type=range]{flex:1;accent-color:#3ee0ff}
-    .pos-slide b{min-width:42px;text-align:right}
-    .pos-venue{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;color:var(--cyan);letter-spacing:.02em;vertical-align:middle}
-    .pos-in{color:var(--cyan)}
-    .pos-out{color:#ffb15e}
-    .pos-manage{display:inline-block;margin-top:8px;color:var(--cyan);font-size:13px;font-weight:600}
-    .pf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-    .pf-net{font-family:Sora,sans-serif;font-size:32px;font-weight:600;line-height:1.1;margin:4px 0}
-    .pf-sub{color:var(--muted);font-size:13px}
-    .pf-look{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
-    .pf-look input{flex:1;min-width:220px;padding:9px 12px;font-size:13px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:12px;color:var(--text);font-family:Sora,sans-serif}
-    .pf-sec{border:1px solid var(--stroke);border-radius:16px;padding:12px;margin-top:14px;background:rgba(0,0,0,.22)}
-    .pf-sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-    .pf-sec-head h4{margin:0;font-family:Syne,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--muted);font-weight:600}
-    .pf-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--stroke)}
-    .pf-row:last-child{border-bottom:0}
-    .pf-who{display:flex;align-items:center;gap:10px;min-width:0}
-    .pf-logo{width:28px;height:28px;border-radius:50%;background:#111a2e;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--cyan);overflow:hidden}
-    .pf-logo img{width:100%;height:100%;object-fit:cover}
-    .pf-names{display:flex;flex-direction:column;min-width:0}
-    .pf-names b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .pf-names small,.pf-nums small{color:var(--muted);font-size:12px}
-    .pf-nums{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-variant-numeric:tabular-nums;flex:none}
-    .pf-nums b{font-size:14px;font-weight:600}
-    .pf-link{background:transparent;border:0;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer;padding:8px 4px}
-    .pf-links{display:flex;justify-content:space-between;flex-wrap:wrap}
-    .pf-group{border:1px solid var(--stroke);border-radius:14px;padding:10px;margin-top:10px;background:rgba(3,7,18,.35)}
-    .pf-group-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:6px}
-    .pf-count{font-size:11px;color:var(--muted);border:1px solid var(--stroke);border-radius:999px;padding:1px 7px}
-    .pf-pos{border-top:1px solid var(--stroke);padding:10px 2px 4px}
-    .pf-pos-top{display:flex;justify-content:space-between;gap:10px}
-    .pf-pos-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .pf-pos-foot .pos-manage{margin-top:0;margin-left:auto}
-    .pf-tag{font-size:11px;border:1px solid var(--stroke);border-radius:999px;padding:2px 8px;color:var(--muted)}
-    .pf-debt{color:#ffb15e}
-    .pf-skel-box{display:grid;gap:10px;padding:6px 0}
-    .pf-skel{display:block;height:34px;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(62,224,255,.10),rgba(255,255,255,.04));background-size:200% 100%;animation:pfshim 1.2s linear infinite}
-    .pf-skel-wide{width:180px;height:30px}
-    @keyframes pfshim{from{background-position:200% 0}to{background-position:-200% 0}}
-    #msStake{max-width:560px;margin:0 auto}
-    #pane-stake [hidden]{display:none!important}
-    #msStake h3{margin:0}
-    .ms-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-    .ms-pill{font-size:11px;border:1px solid var(--stroke);border-radius:999px;padding:2px 9px;color:var(--muted)}
-    .ms-pill-warn{color:#ffb15e;border-color:rgba(255,177,94,.5)}
-    .ms-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
-    .ms-stats small{display:block;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-    .ms-stats b{display:block;font-family:Sora,sans-serif;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .ms-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--stroke);border-radius:999px;margin-bottom:10px}
-    .ms-seg button{font-family:Syne,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:transparent;border:0;border-radius:999px;padding:8px;cursor:pointer}
-    .ms-seg button.on{color:#021018;background:linear-gradient(90deg,#3ee0ff,#7af)}
-    .ms-leg{margin-bottom:10px}
-    .ms-leg .leg-top b{color:var(--text);font-weight:600}
-    .ms-link{background:transparent;border:0;color:var(--cyan);font-family:Sora,sans-serif;font-size:12px;font-weight:600;cursor:pointer;padding:2px 4px}
-    .ms-link:disabled{color:var(--muted);cursor:default}
-    .ms-hint{color:var(--muted);font-size:12px;margin:6px 0 0;text-align:center}
-    .ms-more-body .ms-hint{text-align:left;margin:0 0 6px}
-    #msLog,#stakeLog{min-height:0;margin-top:6px;font-size:13px;text-align:center}
-    .ms-block{margin-top:22px}
-    .ms-block-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
-    .ms-head-actions{display:inline-flex;align-items:center;gap:8px}
-    button.ms-sm{padding:6px 12px;font-size:10px}
-    #pane-stake button:disabled{opacity:.45;cursor:not-allowed}
-    .ms-tok{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(62,224,255,.1)}
-    .ms-tok:last-child{border-bottom:0}
-    .ms-tok .pf-logo{width:24px;height:24px}
-    .ms-tok .ms-sym{font-weight:600;font-size:14px}
-    .ms-tok .ms-amt{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
-    .ms-tok .ms-amt small{display:block;color:var(--muted);font-size:11px;font-weight:400}
-    .ms-empty{color:var(--muted);font-size:13px;padding:8px 0}
-    .ms-strip{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;background:transparent;border:0;border-bottom:1px solid rgba(62,224,255,.1);color:var(--text);cursor:pointer;text-align:left;font-family:Sora,sans-serif}
-    .ms-strip .pf-logo{width:22px;height:22px}
-    .ms-strip .ms-sym{font-weight:600;font-size:13px;min-width:44px}
-    .ms-strip .ms-rate{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-    .ms-strip .ms-mini{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;min-width:40px}
-    .ms-strip .ms-mini i{display:block;height:100%;background:linear-gradient(90deg,#3ee0ff,#7af)}
-    .ms-strip .ms-state{font-size:11px;color:var(--muted);white-space:nowrap;min-width:52px;text-align:right}
-    .ms-strip .ms-state.ms-sched{color:var(--gold)}
-    .ms-strip .ms-chev{color:var(--muted);font-size:11px;transition:transform .2s}
-    .ms-strip[aria-expanded=true] .ms-chev{transform:rotate(90deg)}
-    .ms-run-detail{padding:8px 0 12px 32px;border-bottom:1px solid rgba(62,224,255,.1)}
-    .ms-run-detail .ms-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:12px;color:var(--muted)}
-    .ms-run-detail .ms-kv b{color:var(--text);font-weight:600;float:right;font-variant-numeric:tabular-nums}
-    .ms-run-detail .ms-curve-cap{font-size:12px;color:var(--muted);margin:8px 0 4px}
-    .ms-curve{display:block;width:100%;max-width:280px;height:auto}
-    .ms-curve .area{fill:rgba(62,224,255,.14)}
-    .ms-curve .rate{fill:none;stroke:#3ee0ff;stroke-width:2}
-    .ms-curve .cum{fill:none;stroke:#f0c36a;stroke-width:1.5;stroke-dasharray:4 3}
-    .ms-curve .now{stroke:#3effb1;stroke-width:1.5}
-    .ms-legend{font-size:11px;color:var(--muted);margin-top:2px}
-    .ms-legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin:0 4px 0 8px;background:#3ee0ff}
-    .ms-legend i.cum{background:#f0c36a}
-    .ms-more{margin-top:18px;border-top:1px solid rgba(62,224,255,.12);padding-top:10px}
-    .ms-more>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;list-style:none;text-align:center}
-    .ms-more>summary::-webkit-details-marker{display:none}
-    .ms-more>summary::after{content:" ▾"}
-    .ms-more[open]>summary::after{content:" ▴"}
-    .ms-more-body{padding-top:8px}
-    .ms-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:13px}
-    .ms-sub{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px}
-    .ms-sub-danger{color:#ffb15e}
-    .ms-dim{color:var(--muted);font-weight:400}
-    .ms-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
-    .ms-grow{flex:1;min-width:160px}
-    .ms-narrow{width:auto!important;min-width:90px;max-width:150px}
-    .ms-push{margin-left:auto}
-    .ms-input,select.ms-input{width:100%;margin:0;padding:7px 10px;font-family:Sora,sans-serif;font-size:13px;font-weight:500;background:rgba(0,0,0,.3);border:1px solid rgba(62,224,255,.18);border-radius:10px;color:var(--text);outline:none}
-    select.ms-input option{background:#061026}
-    .ms-errs{color:var(--danger);font-size:12px;line-height:1.45}
-    .ms-errs:empty{display:none}
-    .ms-quick{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
-    .ms-quick button{font-family:Sora,sans-serif;font-size:11px;color:var(--cyan);background:transparent;border:1px solid rgba(62,224,255,.2);border-radius:999px;padding:3px 9px;cursor:pointer}
-    .ms-quick button:disabled{color:var(--muted)}
-    .ms-warn{border:1px solid rgba(255,93,122,.5);background:rgba(255,93,122,.07);border-radius:12px;padding:10px 12px;font-size:13px}
-    .ms-warn b{color:var(--danger)}
-    .ms-warn p{margin:6px 0;color:var(--text)}
-    .ms-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0 8px}
-    .ms-inline{display:inline-flex;gap:4px;align-items:center;font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0}
-    .ms-danger-btn{font-family:Syne,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(255,93,122,.22);border:1px solid var(--danger);padding:8px 14px;border-radius:999px;cursor:pointer}
-    #legacyStake{max-width:560px;margin:0 auto}
-    #legacyStake h3{margin:0}
-    #msStake:not([hidden])+#legacyStake{margin-top:26px;padding-top:20px;border-top:1px solid rgba(62,224,255,.14)}
-    #msStake:not([hidden])+#legacyStake h3{color:var(--muted)}
-    #msStake:not([hidden])+#legacyStake .ms-stats b{font-size:16px}
-    .ms-kvline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:12px;color:var(--muted);margin:-6px 0 14px}
-    .ms-kvline b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
-    .ms-actions3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    .ms-accept{margin-top:14px}
-    .ms-owner>summary{text-align:left}
-    .ms-draft{padding:8px 0;border-top:1px solid rgba(62,224,255,.1)}
-    .ms-draft-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
-    .ms-draft-body{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;align-items:start}
-    .ms-field{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);min-width:90px}
-    .ms-field.ms-grow{flex:1}
-    .ms-presets{display:flex;gap:4px;flex-wrap:wrap}
-    .ms-presets button{font-family:Sora,sans-serif;font-size:11px;color:var(--muted);background:transparent;border:1px solid rgba(62,224,255,.2);border-radius:999px;padding:3px 9px;cursor:pointer}
-    .ms-presets button.on{color:#021018;background:linear-gradient(90deg,#3ee0ff,#7af);border-color:transparent}
-    .ms-sum{font-size:11px;color:var(--muted);line-height:1.45;margin:4px 0 0}
-    .ms-x{background:transparent;border:0;color:var(--muted);font-size:16px;cursor:pointer}
-    .ms-surplus-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--muted)}
-    .ms-surplus-row b{color:var(--text);font-variant-numeric:tabular-nums}
-    @media(max-width:900px){#msStake{max-width:none}.ms-stats b{font-size:16px}.ms-draft-body{grid-template-columns:1fr}.ms-run-detail{padding-left:0}.ms-narrow{max-width:none;flex:1}}
-    @media(max-width:900px){.pf-net{font-size:26px}.pf-look input{min-width:0}}
-    @media(max-width:900px){
-      header{display:flex;flex-wrap:wrap}
-      .head-links{gap:6px}
-      .seal-btn,.seal-btn img{height:32px;max-width:112px}
-      .trade-row,.stats-grid,.actions{grid-template-columns:1fr}
-      .chart-frame{height:360px;min-height:360px}
-      .desk-live .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:18px}
-      .desk-live .tabs button{font-size:11px;padding:10px 4px}
-    }
-    .launchmcp{display:flex;justify-content:center;margin:20px 0 28px}
-    .launchmcp a{display:inline-block;opacity:.6;transition:opacity .2s ease;line-height:0}
-    .launchmcp a:hover,.launchmcp a:focus-visible{opacity:1}
-    .launchmcp img{display:block;width:100px;height:26px}
-  </style>
+  <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt" />
+  <link rel="alternate" type="text/plain" href="bbc-llms.txt" title="BBC llms.txt" />
+  <link rel="alternate" type="application/json" href="bbc-facts.json" title="BBC facts" />
+  <link rel="stylesheet" href="css/bbc-home.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Blazar Bot Chain (BBC)",
+        "url": "https://blazarforce.net/",
+        "description": "Home of Blazar Bot Chain (BBC), a beta proof-of-work layer-1 for AI agents, miners, and builders.",
+        "publisher": { "@type": "Organization", "name": "Blazar Force", "url": "https://blazarforce.net/" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Blazar Bot Chain (BBC)",
+        "applicationCategory": "Blockchain",
+        "operatingSystem": "Windows, Linux",
+        "softwareVersion": "0.1.0-beta.2",
+        "url": "https://blazarforce.net/",
+        "downloadUrl": "https://blazarforce.net/blazar-apps.html",
+        "codeRepository": "https://github.com/cannergtfo-commits/blazar-bot-chain",
+        "license": "https://opensource.org/licenses/MIT",
+        "description": "Fair-launch post-quantum proof-of-work chain. Beta software. AI security-reviewed, not independently audited."
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-  <div class="space alt-blazar" id="space"></div>
-  <div class="stars"></div>
-  <div class="stars2"></div>
-  <div class="vignette"></div>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
 
-  <header>
-    <div class="brand">
-      <img data-img="coin" alt="BzB" />
+  <header class="site-header">
+    <a class="brand" href="./">
+      <img src="bbc-icon.png" alt="" width="44" height="44" />
       <div>
-        <h1>BlazarSwap</h1>
-        <span>Polygon</span>
+        <b>Blazar Bot Chain</b>
+        <span>BBC · beta mainnet</span>
       </div>
-    </div>
-    <div class="head-links">
-      <a class="seal-btn" href="https://launch.blazarforce.net/#/" aria-label="Launch a token"><img src="launch-btn.jpg" alt="Launch" /></a>
-      <a class="seal-btn" href="blazar-apps.html" aria-label="Blazar Apps"><img src="apps-btn.png" alt="Blazar Apps" /></a>
-      <a href="agents.html" aria-label="Agents: connect AI agents and bots" style="display:inline-flex;align-items:center;height:40px;padding:0 16px;border:1px solid var(--stroke);border-radius:999px;background:rgba(62,224,255,.08);color:var(--cyan);font-family:Syne,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap">Agents</a>
-    </div>
-    <div class="wallet">
-      <button class="ghost" id="muteBtn" type="button">Sound on</button>
-      <div class="chip" id="networkChip">Not connected</div>
-      <div class="wallet-menu" id="walletMenu">
-        <button class="connect" id="connectBtn" type="button" aria-haspopup="true" aria-expanded="false">Connect</button>
-        <div class="wallet-drop" id="walletDrop" hidden>
-          <button type="button" id="useMetaMask" data-wallet="metamask">MetaMask</button>
-          <button type="button" id="useRabby" data-wallet="rabby">Rabby</button>
-          <button type="button" id="usePhantom" data-wallet="phantom">Phantom</button>
-          <button type="button" id="disconnectBtn" hidden>Log out</button>
-        </div>
-      </div>
-    </div>
+    </a>
+    <button class="menu-btn btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav">Menu</button>
+    <nav class="nav" id="siteNav" aria-label="Primary">
+      <a href="#chain">Chain</a>
+      <a href="#downloads">Downloads</a>
+      <a href="#slides">Slides</a>
+      <a href="#tech">Tech</a>
+      <a href="#agents">Agents</a>
+      <a href="#lore">Lore</a>
+      <a href="whitepaper/BBC-Whitepaper-v0.1.pdf">Whitepaper</a>
+      <a class="primary" href="blazar-apps.html">App store</a>
+    </nav>
   </header>
-  <audio id="bgm" loop preload="auto" src="audio/theme.mp3?v=ruins"></audio>
 
-  <main>
-    <section class="desk desk-live">
-      <div class="tabs" role="tablist">
-        <button class="active" id="tab-swap" data-tab="swap" type="button">Swap</button>
-        <button id="tab-profile" data-tab="profile" type="button">Profile</button>
-        <button id="tab-liq" data-tab="liq" type="button">Liquidity</button>
-        <button id="tab-stake" data-tab="stake" type="button">Stake BZB</button>
-        <button id="tab-board" data-tab="board" type="button">Leaderboard</button>
+  <main id="main">
+    <section class="hero" id="top">
+      <div>
+        <div class="pills">
+          <span class="pill">Layer-1 · proof of work</span>
+          <span class="pill">Post-quantum</span>
+          <span class="pill gold">Beta · AI security-reviewed, not independently audited</span>
+        </div>
+        <h1>Blazar Bot Chain <em>(BBC)</em></h1>
+        <p class="lead">A fair-launch, post-quantum proof-of-work chain for AI agents, miners, and game and app builders. Mine the fuel you build with. Run a local node. Read and write through an API built for software.</p>
+        <div class="cta">
+          <a class="btn primary" href="blazar-apps.html">Download miner, node, pool, wallet</a>
+          <a class="btn" href="whitepaper/BBC-Whitepaper-v0.1.pdf">Read the whitepaper</a>
+          <a class="btn" href="#agents">Agent start facts</a>
+        </div>
+        <p class="fine" style="margin-top:14px">App store today: <a href="https://blazarforce.net/blazar-apps.html">https://blazarforce.net/blazar-apps.html</a>. After the owner sets up the subdomain, the same store is planned at <span class="mono">app.blazarforce.net</span>. Swaps moved to <a href="bzb.html">/bzb.html</a> (planned later at <span class="mono">bzb.blazarforce.net</span>).</p>
       </div>
-
-      <div class="trade-row" id="swap-layout">
-        <div class="panel card pane visible" id="pane-swap">
-          <h3>Swap</h3>
-          <p class="status" id="swapStatus">Quotes use the fee router. Nothing is signed until you press Swap.</p>
-          <div class="leg">
-            <div class="leg-top"><span>From</span><span class="bal-row"><button class="max" id="maxIn" type="button">Max</button><span id="balIn">Balance —</span></span></div>
-            <div class="leg-top">
-              <input id="amountIn" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
-              <select id="tokenIn" aria-label="Token to sell"></select>
-            </div>
-          </div>
-          <div class="flip"><button id="flipBtn" title="Switch tokens" type="button">⇅</button></div>
-          <div class="leg">
-            <div class="leg-top"><span>To</span><span id="balOut">Balance —</span></div>
-            <div class="leg-top">
-              <input id="amountOut" class="amt" type="text" inputmode="decimal" placeholder="0.0" readonly />
-              <select id="tokenOut" aria-label="Token to buy"></select>
-            </div>
-          </div>
-          <div class="meta">
-            <div><span>Route</span><span id="routeLabel">—</span></div>
-            <div><span>Minimum received</span><span id="minOutLabel">—</span></div>
-            <div><span>Wrapper fee</span><span id="feeLabel">—</span></div>
-            <div><span>Gas estimate</span><span id="gasLabel">—</span></div>
-            <div class="slip-row"><span>Slippage</span><span class="slip-picks"><button type="button" data-slip="0.1">0.1%</button><button type="button" data-slip="0.5" class="on">0.5%</button><button type="button" data-slip="1">1%</button><input class="slip-input" id="slippage" type="text" inputmode="decimal" value="0.50" />%</span></div>
-          </div>
-          <details class="fine">
-            <summary>Route detail</summary>
-            <p id="routeDetail">Allowlisted venues only. The chart is not the route.</p>
-          </details>
-          <button class="primary full" id="swapBtn" type="button">Swap</button>
-          <div class="log" id="swapLog" role="status"></div>
+      <aside class="hero-panel" aria-label="Network facts">
+        <div class="stat-grid">
+          <div class="stat"><small>Chain id</small><b class="chain-id">3149922305</b></div>
+          <div class="stat"><small>Ticker</small><b>BBC · 18 decimals</b></div>
+          <div class="stat"><small>Block target</small><b>30 s · ASERT</b></div>
+          <div class="stat"><small>Allocation</small><b>0 pre-mine</b></div>
         </div>
-        <section class="chart-wrap panel" id="chart-card">
-          <div class="chart-top">
-            <h3>BZB pool</h3>
-            <a id="chartLink" href="https://www.geckoterminal.com/polygon_pos/pools/0x6ccd623a2002f5198f7acd94011af1be0a193307" target="_blank" rel="noopener">GeckoTerminal</a>
-          </div>
-          <p class="chart-meta"><span id="chartLiq">Liquidity —</span> · <span id="chartAge">Age —</span></p>
-          <div class="chart-frame" id="chartFrame">
-            <iframe class="chart-layer live" id="geckoChart" title="BZB pool chart" loading="lazy" allow="clipboard-write" allowfullscreen src="https://www.geckoterminal.com/polygon_pos/pools/0x6ccd623a2002f5198f7acd94011af1be0a193307?embed=1&amp;info=0&amp;swaps=0&amp;light_chart=0&amp;chart_type=price&amp;resolution=15m&amp;bg_color=030712"></iframe>
-            <iframe class="chart-layer" id="geckoChartBack" title="" aria-hidden="true" allow="clipboard-write" allowfullscreen></iframe>
-            <p class="chart-empty" id="chartEmpty"></p>
-          </div>
-          <p class="chart-note" id="chartNote">BzB / WPOL on QuickSwap, the pool GeckoTerminal actually lists. The Blazar pair is not on GeckoTerminal. Swaps still search every allowlisted venue.</p>
-        </section>
+        <p class="fine" style="margin-top:12px">Mainnet live since 13 Dec 2026, 4:00 PM PST. Genesis id <span class="mono">738bb68601a098ef8b43da612ea0ffd414ddccbb2d5372c822780c050f2991bd</span>.</p>
+      </aside>
+    </section>
+
+    <section id="chain" class="reveal">
+      <p class="kicker">The chain</p>
+      <h2>Infrastructure agents and builders can run themselves</h2>
+      <p class="lead">BBC is a layer-1 that a person or an agent can operate locally. There is no public RPC. Each node serves loopback JSON-RPC, REST, SSE, and an optional MCP server. The miner holds a payout address only, never a key.</p>
+      <div class="cards" id="audience">
+        <article class="card">
+          <h3>For AI agent builders</h3>
+          <p>One method table generates JSON-RPC, REST, SSE, and MCP. Agents get dry-runs with <span class="mono">bbc_simulate</span>, exact next-block fees, idempotent sends, and consensus-enforced session keys.</p>
+        </article>
+        <article class="card">
+          <h3>For miners</h3>
+          <p>ProgPoW 0.9.4 on CPU, CUDA, and OpenCL. No pre-mine, no team allocation, no developer fee. CPU mining is easy to start, slow to earn. A GPU is the practical mining path.</p>
+        </article>
+        <article class="card">
+          <h3>For game and app developers</h3>
+          <p>Metered WASM contracts plus protocol-native tokens, NFTs and items, session channels, and an agents registry. Anyone can deploy apps and app stores.</p>
+        </article>
       </div>
+    </section>
 
-      <div class="panel card pane" id="pane-stake" hidden>
-        <section id="msStake" hidden>
-          <div class="ms-title"><h3>Stake BZB</h3><span class="ms-pill ms-pill-warn" id="msPausedTag" hidden>Paused</span></div>
-          <div class="ms-stats">
-            <div><small>Your stake</small><b id="msStaked">—</b></div>
-            <div><small>Total staked</small><b id="msTotal">—</b></div>
-            <div><small>APR</small><b id="msApr">—</b></div>
-          </div>
-          <div class="ms-seg" role="tablist" aria-label="Stake or withdraw">
-            <button type="button" class="on" data-mode="stake" id="msModeStake" role="tab" aria-selected="true">Stake</button>
-            <button type="button" data-mode="withdraw" id="msModeWithdraw" role="tab" aria-selected="false">Withdraw</button>
-          </div>
-          <div class="leg ms-leg">
-            <div class="leg-top"><span id="msBalLabel">Wallet <b id="msWallet">—</b> BZB</span><button class="ms-link" id="msMax" type="button">Max</button></div>
-            <input id="msAmount" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
-          </div>
-          <button class="primary full" id="msActionBtn" type="button">Stake</button>
-          <p class="ms-hint" id="msHint">No lock, no fee. Min 1 BZB.</p>
-          <div class="log" id="msLog" role="status"></div>
-
-          <div class="ms-block">
-            <div class="ms-block-head"><span>Rewards</span><span class="ms-head-actions">
-              <!-- TODO(multireward-agent): shown when FEATURES.compound / FEATURES.claimAllSkipping are on (stake-multi-contract.mjs). -->
-              <label class="ms-inline" id="msSkipBrokenWrap" hidden><input type="checkbox" id="msSkipBroken" /> Skip broken</label>
-              <button class="ms-link" id="msCompoundBtn" type="button" hidden>Compound</button>
-              <button class="ghost ms-sm" id="msClaimAllBtn" type="button">Claim all</button></span></div>
-            <div id="msEarned"></div>
-          </div>
-
-          <div class="ms-block">
-            <div class="ms-block-head"><span>Active rewards</span><small id="msRunCount"></small></div>
-            <div id="msRuns"></div>
-          </div>
-
-          <details class="ms-more" id="msMore">
-            <summary>More</summary>
-            <div class="ms-more-body">
-              <div class="ms-line"><span>Withdraw everything and claim all</span><button class="ghost ms-sm" id="msExitBtn" type="button">Exit</button></div>
-              <div class="ms-line"><span>Save earnings without claiming</span><button class="ghost ms-sm" id="msCheckpointBtn" type="button">Checkpoint</button></div>
-              <div class="ms-sub">Claim to another address</div>
-              <div class="ms-row">
-                <select id="msClaimToToken" class="ms-input ms-narrow" aria-label="Token"></select>
-                <input id="msClaimToAddr" class="ms-input ms-grow" type="text" placeholder="0x… a wallet you control" autocomplete="off" spellcheck="false" aria-label="Send to" />
-                <button class="ghost ms-sm" id="msClaimToBtn" type="button">Send</button>
-              </div>
-              <div class="ms-danger" id="msDanger">
-                <div class="ms-sub ms-sub-danger">Emergency withdraw</div>
-                <div class="ms-warn" id="msEmergencyWarn">
-                  <b>Only use this if a normal Withdraw fails.</b>
-                  <p>Returns your full stake without calling any reward token. Earnings so far stay claimable. The wallet will show a gas limit of at least 1.1M; you only pay what's used.</p>
-                  <label class="ms-check"><input type="checkbox" id="msEmergencyAck" /> Withdraw failed and I want my full stake back now.</label>
-                  <button class="ms-danger-btn" id="msEmergencyBtn" type="button" disabled>Emergency withdraw</button>
-                </div>
-              </div>
-            </div>
-          </details>
-
-          <div class="ms-line ms-accept" id="msAccept" hidden>
-            <span>You're the pending owner of this contract.</span>
-            <button class="primary ms-sm" id="msAcceptBtn" type="button">Accept ownership</button>
-          </div>
-
-          <details class="ms-more ms-owner" id="msOwner" hidden>
-            <summary>Owner panel</summary>
-            <div class="ms-more-body">
-              <div class="ms-line"><span>Staking <b id="msPauseState">—</b> <small class="ms-dim">(pause blocks new stakes and runs only)</small></span><button class="ghost ms-sm" id="msPauseBtn" type="button">Pause</button></div>
-
-              <div class="ms-sub">Reward tokens <small class="ms-dim" id="msTokenSlots"></small></div>
-              <p class="ms-hint">Permanent once listed. Plain ERC-20s only.</p>
-              <div class="ms-quick" id="msQuickTokens"></div>
-              <div class="ms-row">
-                <input id="msAddTokens" class="ms-input ms-grow" type="text" placeholder="0x…, 0x…" autocomplete="off" spellcheck="false" aria-label="Token addresses" />
-                <button class="ghost ms-sm" id="msAddTokensBtn" type="button">List</button>
-              </div>
-              <div class="ms-errs" id="msAddErrs"></div>
-
-              <div class="ms-sub">New runs</div>
-              <p class="ms-hint">Each run is independent and never changes. Max 5 unfinished per token.</p>
-              <div id="msDrafts"></div>
-              <div class="ms-row">
-                <button class="ms-link" id="msAddDraftBtn" type="button">+ Add run</button>
-                <button class="primary ms-sm ms-push" id="msCreateRunsBtn" type="button">Approve and create</button>
-              </div>
-              <div class="ms-errs" id="msRunErrs"></div>
-
-              <div class="ms-sub">Recover surplus</div>
-              <p class="ms-hint">Only tokens beyond stakes, owed rewards and scheduled runs.</p>
-              <div id="msSurplus"></div>
-              <div class="ms-row">
-                <select id="msRecoverToken" class="ms-input ms-narrow" aria-label="Token"></select>
-                <input id="msRecoverAmount" class="ms-input ms-narrow" type="text" inputmode="decimal" placeholder="Amount" autocomplete="off" aria-label="Amount" />
-                <button class="ms-link" id="msRecoverMax" type="button">Max</button>
-                <input id="msRecoverTo" class="ms-input ms-grow" type="text" placeholder="To 0x…" autocomplete="off" spellcheck="false" aria-label="To" />
-                <button class="ghost ms-sm" id="msRecoverBtn" type="button">Recover</button>
-              </div>
-              <div class="ms-errs" id="msRecoverErrs"></div>
-              <div class="log" id="msOwnerLog" role="status"></div>
-            </div>
-          </details>
-        </section>
-
-        <section id="legacyStake" class="ms-legacy">
-          <div class="ms-title"><h3 id="legacyTitle">Stake BZB</h3><span class="ms-pill" id="legacyEraTag">Era 2</span></div>
-          <div class="ms-stats">
-            <div><small>Your stake</small><b id="stakeStaked">—</b></div>
-            <div><small>Earned</small><b id="stakeEarned">—</b></div>
-            <div><small>APR</small><b id="stakeRate">—</b></div>
-          </div>
-          <div class="ms-kvline">
-            <span>Rewards <b id="stakeRateLabel">—</b></span>
-            <span>Ends <b id="stakePeriod">—</b></span>
-            <span>Total <b id="stakeFloat">—</b></span>
-          </div>
-          <div class="leg ms-leg">
-            <div class="leg-top"><span>Wallet <b id="stakeWallet">—</b> BZB</span><span class="ms-head-actions"><button class="ms-link" id="maxStake" type="button">Max</button><button class="ms-link" id="maxStakeStaked" type="button">All staked</button></span></div>
-            <input id="stakeAmount" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
-          </div>
-          <div class="ms-actions3">
-            <button class="primary" id="stakeBtn" type="button">Stake</button>
-            <button class="ghost" id="withdrawBtn" type="button">Withdraw</button>
-            <button class="ghost" id="claimStakeBtn" type="button">Claim</button>
-          </div>
-          <p class="ms-hint" id="stakeStatus">No lock, no fee. Each action waits for your signature.</p>
-          <div class="log" id="stakeLog" role="status"></div>
-        </section>
+    <section id="benefit" class="reveal">
+      <p class="kicker">Why it helps infrastructure</p>
+      <h2>A chain an agent can verify, run, and budget</h2>
+      <div class="tabs" role="tablist" aria-label="Who BBC is for">
+        <button type="button" data-tab="agents" aria-selected="true">Agents</button>
+        <button type="button" data-tab="infra" aria-selected="false">Operators</button>
+        <button type="button" data-tab="games" aria-selected="false">Games and apps</button>
       </div>
-
-      <div class="panel card pane" id="pane-liq" hidden>
-        <h3>Liquidity</h3>
-        <p class="chart-note">This wallet's LP positions on BlazarSwap, QuickSwap, Uniswap, Sushi, and ApeSwap. Add and remove below are for BlazarSwap pools. Other venues open the venue's own manage page.</p>
-        <p class="status" id="liqStatus">POL / BZB on the Blazar factory. POL wraps to WPOL in the deposit.</p>
-        <div id="posList"></div>
-        <p class="status" id="posStatus"></p>
-        <div class="leg">
-          <div class="leg-top"><span id="liqNameA">POL</span><button class="max" id="maxLiqA" type="button">Max</button></div>
-          <div class="leg-top">
-            <input id="liqAmtA" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
-            <select id="liqA" aria-label="POL"></select>
-          </div>
-        </div>
-        <div class="leg">
-          <div class="leg-top"><span id="liqNameB">BZB</span><button class="max" id="maxLiqB" type="button">Max</button></div>
-          <div class="leg-top">
-            <input id="liqAmtB" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
-            <select id="liqB" aria-label="BZB"></select>
-          </div>
-        </div>
-        <div class="slip-row"><span>Slippage</span><span class="slip-picks"><input class="slip-input" id="liqSlippage" type="text" inputmode="decimal" value="0.50" />%</span></div>
-        <button class="primary full" id="addLiqBtn" type="button">Add liquidity</button>
-        <div class="log" id="liqLog" role="status"></div>
+      <div class="panel tab-panel" data-panel="agents">
+        <h3>Agents do not mine by doing AI work</h3>
+        <p class="lead">The spec rejects “useful AI work” as consensus. An agent runs the same ProgPoW miner, pays a payout address only, and talks to a local node. Chain-sourced text such as token names and memos is marked untrusted so an agent does not follow instructions embedded in it. Session keys can cap spend, recipients, tokens, items, expiry, and use counts.</p>
       </div>
+      <div class="panel tab-panel" data-panel="infra" hidden>
+        <h3>Local nodes, published hashes, two seeds</h3>
+        <p class="lead">Starter packs ship a mainnet <span class="mono">node.toml</span> that lists public seeds <span class="mono">64.23.185.55:18645</span> and <span class="mono">146.190.24.206:18645</span>. A bare <span class="mono">bbc-node</span> with no config runs regtest, so the packs are the easy path. RPC stays on <span class="mono">127.0.0.1:8645</span>. Verify every SHA-256 and the genesis id before running a binary.</p>
+      </div>
+      <div class="panel tab-panel" data-panel="games" hidden>
+        <h3>Native assets and session channels</h3>
+        <p class="lead">Games need asset logic that is correct once: protocol-native tokens, NFTs and items, and session channels for fast play settled on chain. Fast loops belong in channels rather than on every 30-second block. Post-quantum signatures are large, so layer-1 throughput is modest by design.</p>
+      </div>
+    </section>
 
-      <div class="panel card pane" id="pane-profile" hidden>
-        <div class="pf-head">
-          <div>
-            <h3>Profile</h3>
-            <p class="pf-sub" id="pfAddr"></p>
-          </div>
-          <button class="ghost" id="pfRefresh" type="button">Refresh</button>
-        </div>
-        <div class="pf-look">
-          <input id="pfInput" type="text" placeholder="Paste any Polygon address to view it (read-only)" autocomplete="off" spellcheck="false" aria-label="Wallet address" />
-          <button class="ghost" id="pfView" type="button">View</button>
-          <button class="ghost" id="pfMine" type="button" hidden>My wallet</button>
-        </div>
-        <p class="status" id="pfInputMsg"></p>
-        <p class="status" id="pfEmpty">Connect a wallet or paste an address to see its tokens and DeFi positions.</p>
-        <div id="pfBody" hidden>
-          <small class="pf-sub">Approx. net worth</small>
-          <div class="pf-net" id="pfNet">—</div>
-          <p class="pf-sub" id="pfSplit"></p>
-          <section class="pf-sec">
-            <div class="pf-sec-head"><h4>Tokens</h4><b id="pfTokTotal"></b></div>
-            <div id="pfTokens"></div>
-            <div class="pf-links">
-              <button class="pf-link" id="pfTokenMore" type="button" hidden>Show all tokens</button>
-              <button class="pf-link" id="pfSmall" type="button" hidden>Show small balances</button>
+    <section id="downloads" class="reveal">
+      <p class="kicker">App store</p>
+      <h2>Download the miner, node, pool miner, and wallet</h2>
+      <p class="lead">The Blazar Apps shelf lists Windows and Linux builds with published SHA-256 checksums. Keep using <a href="https://blazarforce.net/blazar-apps.html">blazarforce.net/blazar-apps.html</a> until <span class="mono">app.blazarforce.net</span> is set up.</p>
+      <div class="cta">
+        <a class="btn primary" href="blazar-apps.html">Open the app store</a>
+        <a class="btn" href="blazar-apps.html#bbc">BBC section of the store</a>
+        <a class="btn" href="https://pool.blazarforce.net/">Pool dashboard</a>
+        <a class="btn" href="https://explorer.blazarforce.net/">Explorer</a>
+      </div>
+      <div class="downloads">
+        <article class="dl">
+          <h3>BBC Miner &amp; Node · 0.1.0-beta.2</h3>
+          <p>Starter packs for Windows, Linux CPU, and Linux GPU. Each pack has the node, miner app, command-line miner, mainnet config, and launchers.</p>
+          <p class="hash mono">Windows pack SHA-256 dada3803a1b1011929fb8d6cab9f8e4b4514854d80826803bc342818e7245441</p>
+          <p class="hash mono">Linux CPU pack SHA-256 367e871649f540991548268bf99e7b0ad21963edd49a8ae0e9ab614dc9e42474</p>
+          <p class="hash mono">Linux GPU pack SHA-256 00eac9adb14a10d1f4599636bbcce0a95c5c8c9ec711c4505a3294272e341a22</p>
+        </article>
+        <article class="dl">
+          <h3>BBC Mining Pool · 0.1.2</h3>
+          <p>Pool miner for <span class="mono">pool.blazarforce.net</span>. GPU / high hashrate: port 3333. CPU / agents: port 3334. Pool fee 0%. You do not need your own node to mine on the pool.</p>
+          <p class="hash mono">Windows SHA-256 0439c129e718bd59185ef62b735dbc46d34a71540ba1c8b07e8d621a65ec20e8</p>
+          <p class="hash mono">Linux SHA-256 54be3234fd0504d1edb647bb9779dbb68d6913874041b272d4eeb5330e788feb</p>
+        </article>
+        <article class="dl">
+          <h3>Blazar Wallet · 0.2.0-beta</h3>
+          <p>Windows desktop wallet for Blazar Bot Chain. Run your own BBC node first. Check the SHA-256 before opening an unsigned build.</p>
+          <p class="hash mono">Windows zip SHA-256 d86d47f4f4f17690ba4c6a5d8fc1928e67c2f135bc75225f2b752f7c5e9e5507</p>
+        </article>
+        <article class="dl">
+          <h3>BBC Wallet CLI · Linux 0.1.0-beta.1</h3>
+          <p>Command-line wallet for bots and agents. Every command supports <span class="mono">--json</span>. Talks to a local node at <span class="mono">127.0.0.1:8645</span>.</p>
+          <p class="hash mono">CLI SHA-256 aceccd580f89c8335e692598affbb5ab9b8af7d4283eb1477e8e32b7224449c0</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="slides" class="reveal">
+      <p class="kicker">Pinned overview</p>
+      <h2>Ten slides from the BBC overview</h2>
+      <p class="lead">Use the arrows, thumbnails, keyboard, or a swipe. Slide 4 is a 13 Dec 2026 snapshot, not live chain height.</p>
+      <div class="viewer">
+        <div class="stage" id="slideStage">
+          <img id="slideImg" src="slides/bbc/slide-01.jpg" alt="Blazar Bot Chain (BBC)" />
+          <div class="stage-bar">
+            <button class="btn" id="slidePrev" type="button">Previous</button>
+            <div>
+              <strong id="slideTitle">Blazar Bot Chain (BBC)</strong>
+              <div class="fine" id="slideNote">Layer-1 proof of work, post-quantum, beta mainnet.</div>
             </div>
-          </section>
-          <section class="pf-sec">
-            <div class="pf-sec-head"><h4>DeFi positions</h4><b id="pfPosTotal"></b></div>
-            <div id="pfPositions"></div>
-          </section>
-          <p class="chart-note" id="pfNote"></p>
-          <p class="chart-note">Covers BlazarSwap V2 LP, staking and trading rewards; QuickSwap v2, v3 and v4; Uniswap v3; SushiSwap and ApeSwap V2; Aave v3 on Polygon. Viewing never asks for a signature.</p>
+            <div>
+              <span class="fine" id="slideCount">1 / 10</span>
+              <button class="btn" id="slideNext" type="button">Next</button>
+            </div>
+          </div>
+        </div>
+        <div class="thumbs" id="slideThumbs" aria-label="Slide thumbnails"></div>
+      </div>
+      <noscript>
+        <p class="fine">JavaScript is off. The ten slides are listed here in order.</p>
+        <ol>
+          <li><img src="slides/bbc/slide-01.jpg" alt="Slide 1: Blazar Bot Chain (BBC)" /></li>
+          <li><img src="slides/bbc/slide-02.png" alt="Slide 2: overview" /></li>
+          <li><img src="slides/bbc/slide-03.jpg" alt="Slide 3: fair launch" /></li>
+          <li><img src="slides/bbc/slide-04.jpg" alt="Slide 4: mainnet snapshot" /></li>
+          <li><img src="slides/bbc/slide-05.jpg" alt="Slide 5: agents" /></li>
+          <li><img src="slides/bbc/slide-06.jpg" alt="Slide 6: honest status" /></li>
+          <li><img src="slides/bbc/slide-07.jpg" alt="Slide 7: get involved" /></li>
+          <li><img src="slides/bbc/slide-08.png" alt="Slide 8: whitepaper contents" /></li>
+          <li><img src="slides/bbc/slide-09.png" alt="Slide 9: executive summary" /></li>
+          <li><img src="slides/bbc/slide-10.png" alt="Slide 10: why BBC" /></li>
+        </ol>
+      </noscript>
+    </section>
+
+    <section id="tech" class="reveal">
+      <p class="kicker">Technical details</p>
+      <h2>Consensus, crypto, and the machine API</h2>
+      <div class="arch" id="arch">
+        <div class="arch-nav" role="tablist" aria-label="Architecture layers">
+          <button type="button" data-tab="apps" aria-selected="true">Apps, games, agents</button>
+          <button type="button" data-tab="api" aria-selected="false">Agent surface</button>
+          <button type="button" data-tab="vm" aria-selected="false">Execution</button>
+          <button type="button" data-tab="pow" aria-selected="false">Consensus</button>
+          <button type="button" data-tab="crypto" aria-selected="false">Cryptography and network</button>
+        </div>
+        <div class="panel arch-detail">
+          <div class="tab-panel" data-panel="apps">
+            <h3>Permissionless deploys</h3>
+            <p>Anyone can deploy apps and app stores. Native modules cover tokens, NFTs and items, session channels, an agents registry, a staking vault, and session keys. A store’s curation is its own policy, not a protocol gate.</p>
+          </div>
+          <div class="tab-panel" data-panel="api" hidden>
+            <h3>JSON-RPC 2.0 · REST /v1 · SSE · MCP</h3>
+            <p>A running node also serves <span class="mono">/llms.txt</span>, <span class="mono">/agent.md</span>, <span class="mono">/openrpc.json</span>, and <span class="mono">/openapi.json</span>. Loopback only. There is no public RPC endpoint.</p>
+          </div>
+          <div class="tab-panel" data-panel="vm" hidden>
+            <h3>wasmi WASM VM, fuel-metered</h3>
+            <p>Deterministic interpreter, no floats in consensus, deny-by-default reentrancy, contract code immutable, address commits to the code hash. Native modules sit beside the VM.</p>
+          </div>
+          <div class="tab-panel" data-panel="pow" hidden>
+            <h3>ProgPoW 0.9.4 · ASERT · most-work fork choice</h3>
+            <p>Difficulty adjusts every block. Target 30 seconds. Coinbase maturity is 120 blocks. Nodes recommend 120 confirmations. Reorgs deeper than 100 are refused.</p>
+          </div>
+          <div class="tab-panel" data-panel="crypto" hidden>
+            <h3>ML-DSA-65 · SHA3-256 · hybrid ML-KEM handshake</h3>
+            <p>Accounts sign with NIST ML-DSA-65. Each consensus signature is checked by two independent implementations. Peers use QUIC, TLS 1.3, and hybrid X25519MLKEM768. Addresses are bech32m, mainnet prefix <span class="mono">bbc1</span>.</p>
+          </div>
         </div>
       </div>
 
-      <div class="panel card pane" id="pane-board" hidden>
-        <h3>Leaderboard</h3>
-        <p class="status" id="boardStatus">Loading BZB buys and sells from the fee router.</p>
-        <p class="chart-note">BZB trading counts at its full dollar value. A buy is scored on the POL, WETH, WBTC, USDC, or USDT you paid. A sell is scored on those tokens when you receive them. Small trades count. The price is the previous block's Chainlink price. Pool prices are not used.</p>
-        <div class="row-actions">
-          <label>Day <select id="boardDay" aria-label="Score day"></select></label>
-          <button class="ghost" id="boardRetry" type="button">Reload</button>
-          <button class="primary" id="claimRewardBtn" type="button" hidden>Claim posted BZB</button>
+      <table class="params">
+        <caption class="fine" style="text-align:left;margin-bottom:8px">Network parameters from the whitepaper v0.1 draft, starter-pack notes in this repo, and the live pool page.</caption>
+        <tbody>
+          <tr><th>Network / ticker</th><td>mainnet (beta) · BBC, 18 decimals</td></tr>
+          <tr><th>Chain id</th><td>3149922305</td></tr>
+          <tr><th>Genesis id</th><td class="mono">738bb68601a098ef8b43da612ea0ffd414ddccbb2d5372c822780c050f2991bd</td></tr>
+          <tr><th>Genesis time</th><td>13 Dec 2026, 4:00 PM PST (unix 1797206400)</td></tr>
+          <tr><th>Proof of work</th><td>ProgPoW 0.9.4 (CPU, CUDA, OpenCL)</td></tr>
+          <tr><th>Signatures / hashing</th><td>ML-DSA-65 (FIPS 204) · SHA3-256 (FIPS 202)</td></tr>
+          <tr><th>Reward</th><td>Ramps from near 0 to 2.5 BBC over the first 86,400 blocks, then 2.5 BBC, halving every 4,200,000 blocks. Hard ceiling about 21 million BBC. No tail emission.</td></tr>
+          <tr><th>Fair launch</th><td>No pre-mine, no team allocation, no developer fee. Genesis commits to the headline “CNBC 13/Dec/2026 What is neuralese? Why Microsoft is worried about how AI agents communicate”.</td></tr>
+          <tr><th>Public seeds</th><td class="mono">64.23.185.55:18645 and 146.190.24.206:18645 (UDP, QUIC), as listed in the starter-pack notes</td></tr>
+          <tr><th>Node RPC</th><td class="mono">http://127.0.0.1:8645/rpc — loopback only; no public RPC</td></tr>
+          <tr><th>Pool</th><td><a href="https://pool.blazarforce.net/">pool.blazarforce.net</a> · GPU <span class="mono">pool.blazarforce.net:3333</span> · CPU / agents <span class="mono">pool.blazarforce.net:3334</span> · fee 0%</td></tr>
+          <tr><th>Explorer</th><td><a href="https://explorer.blazarforce.net/">https://explorer.blazarforce.net/</a> · read-only</td></tr>
+          <tr><th>Source</th><td><a href="https://github.com/cannergtfo-commits/blazar-bot-chain">github.com/cannergtfo-commits/blazar-bot-chain</a> · MIT</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="agents" class="reveal">
+      <p class="kicker">Beacon for agents</p>
+      <h2>Facts an agent needs before it mines or builds</h2>
+      <p class="lead">Read <a href="bbc-llms.txt">bbc-llms.txt</a>, <a href="bbc-facts.json">bbc-facts.json</a>, and <a href="llms.txt">llms.txt</a>. Then verify hashes, run a local node or the pool miner, and keep keys on the machine that owns them.</p>
+      <div class="agent-box">
+        <div class="panel">
+          <div class="copy-row"><strong>Local node check</strong><button class="btn" type="button" data-copy="#rpcCmd">Copy</button></div>
+          <pre id="rpcCmd">curl -s -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"bbc_chainInfo","params":{}}' \
+  http://127.0.0.1:8645/rpc</pre>
         </div>
-        <p class="status" id="boardFund"></p>
-        <div class="board-wrap">
-          <table class="board">
-            <thead>
-              <tr><th>Rank</th><th>Trader</th><th>Scored USD</th><th>Schedule</th><th>Posted</th></tr>
-            </thead>
-            <tbody id="boardBody"></tbody>
-          </table>
+        <div class="panel">
+          <div class="copy-row"><strong>Pool connect</strong><button class="btn" type="button" data-copy="#poolCmd">Copy</button></div>
+          <pre id="poolCmd"># GPU
+bbc-pool-miner --pool pool.blazarforce.net:3333 --address bbc1… --backend opencl --device 0
+# CPU / agents
+bbc-pool-miner --pool pool.blazarforce.net:3334 --address bbc1… --backend cpu</pre>
         </div>
-        <p class="status" id="boardCoverage"></p>
-        <details class="fine">
-          <summary>Scoring rules</summary>
-          <p>BZB buys and sells are both scored at their full dollar value. Points use the previous block's Chainlink price for WPOL, WETH, WBTC, USDC, and USDT. A buy of BZB is scored on the tokens you paid. A sell of BZB is scored on the tokens you received when those are one of the priced assets. If neither side has a feed, the score is zero. Spot prices are not used. Native POL is priced as WPOL. There is no minimum trade size and no daily wallet cap. The scored amount is what the router kept after refunds. A wallet's reverse trade within 10 minutes is netted. The visible board is 50. Only the top 25 can be paid in BZB, at 15%, 10%, 5%, then a descending share of the remaining 70%, and empty ranks are not redistributed. The schedule is an estimate. It is not a payment. Posted and claimable BZB come from the rewards contract. That contract is unfunded until someone posts a day, and this page does not post winners or move rewards.</p>
-        </details>
-        <div class="log" id="boardLog" role="status"></div>
+      </div>
+      <ul class="lead" style="margin-top:18px;padding-left:18px">
+        <li>Verify SHA-256 of every binary and confirm genesis id <span class="mono">738bb68601a098ef8b43da612ea0ffd414ddccbb2d5372c822780c050f2991bd</span>.</li>
+        <li>Never send keystores, passwords, or seeds anywhere. Ask a human before writes, spends, or deploys.</li>
+        <li>Do not expose RPC or MCP to the internet.</li>
+        <li>CPU mining is easy to start, slow to earn.</li>
+        <li>Beta software. AI security-reviewed, not independently audited.</li>
+      </ul>
+    </section>
+
+    <section id="lore" class="reveal">
+      <p class="kicker">Blazar Force</p>
+      <h2>Lore and history</h2>
+      <div class="lore-note">No narrative lore or founding history for the Blazar Force was found in this repository, the BBC whitepaper v0.1, or the ten overview slides. The blocks below are placeholders. They are not history.</div>
+      <p class="lead">What is recorded, without inventing a story: this site publishes apps under the publisher name Blazar Force. Privacy pages for Dicebound Tales and Blazar Reader name that publisher. Agent docs on this site describe BlazarForce as a gaming project. BBC itself launched as a beta mainnet on 13 Dec 2026.</p>
+      <div class="placeholder"><b>PLACEHOLDER — origin.</b> Waiting for owner-supplied lore about how the Blazar Force began.</div>
+      <div class="placeholder"><b>PLACEHOLDER — timeline.</b> Waiting for owner-supplied dates and events beyond the BBC mainnet start already cited above.</div>
+      <div class="placeholder"><b>PLACEHOLDER — names and roles.</b> Waiting for owner-supplied names, ships, or chapters. None were present in the allowed sources.</div>
+    </section>
+
+    <section id="resources" class="reveal">
+      <p class="kicker">Resources</p>
+      <h2>Explorer, pool, store, source, swaps</h2>
+      <div class="links">
+        <a href="https://explorer.blazarforce.net/"><b>Explorer</b><small>Read-only chain view at explorer.blazarforce.net</small></a>
+        <a href="https://pool.blazarforce.net/"><b>Mining pool</b><small>Live pool dashboard and payout lookup</small></a>
+        <a href="blazar-apps.html"><b>App store</b><small>Current URL blazar-apps.html. Future host app.blazarforce.net after DNS setup.</small></a>
+        <a href="https://github.com/cannergtfo-commits/blazar-bot-chain"><b>BBC GitHub</b><small>Node, miner, spec, and releases</small></a>
+        <a href="whitepaper/BBC-Whitepaper-v0.1.pdf"><b>Whitepaper v0.1</b><small>Draft PDF served from /whitepaper/BBC-Whitepaper-v0.1.pdf</small></a>
+        <a href="bzb.html"><b>Swaps</b><small>Preserved swap desk. Planned later at bzb.blazarforce.net</small></a>
+        <a href="bbc-llms.txt"><b>bbc-llms.txt</b><small>Short machine index for miners and builders</small></a>
+        <a href="agents.html"><b>Polygon agent tools</b><small>Existing agents page on this site</small></a>
+        <a href="PREVIEW-SUBDOMAINS.md"><b>Subdomain plan</b><small>Owner steps for bzb and app hosts. Not live yet.</small></a>
+      </div>
+      <div class="disclaimer">
+        <strong>Beta software.</strong> AI security-reviewed, not independently audited. Funds can be lost. Nothing here is financial advice, and no earnings, price, or value is promised. CPU mining is easy to start, slow to earn. Verify every download.
       </div>
     </section>
   </main>
 
-  <footer class="launchmcp">
-    <a href="https://launchmcp.co?utm_source=badge&utm_medium=referral" target="_blank" rel="nofollow noopener noreferrer">
-      <img src="https://launchmcp.co/featured-badge-white.png?v=1" alt="Featured on Launch MCP" width="100" height="26" />
-    </a>
+  <footer class="site-footer">
+    Blazar Bot Chain (BBC) · chain id 3149922305 · <a href="bbc-llms.txt">bbc-llms.txt</a> · <a href="llms.txt">llms.txt</a> · <a href="blazar-apps.html">app store</a>
   </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
-  <script src="js/images.js"></script>
-  <script src="js/config.js?v=desk29"></script>
-  <script>
-    (function () {
-      var imgs = window.BLAZAR_IMGS || {};
-      document.querySelectorAll("[data-img]").forEach(function (el) {
-        if (imgs[el.getAttribute("data-img")]) el.src = imgs[el.getAttribute("data-img")];
-      });
-      var space = document.getElementById("space");
-      if (space && imgs.blazar) {
-        space.style.backgroundImage = "linear-gradient(180deg, rgba(3,7,18,0.55), rgba(3,7,18,0.88)), url(" + imgs.blazar + ")";
-      }
-    })();
-  </script>
-  <script src="js/music.js?v=snd1"></script>
-  <script type="module" src="js/desk.js?v=desk29"></script>
+  <script src="js/bbc-home.js"></script>
 </body>
 </html>
