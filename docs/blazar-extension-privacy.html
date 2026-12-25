@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blazar Wallet Chrome Extension · Privacy Policy</title>
+  <meta name="description" content="Privacy Policy for the Blazar Wallet Chrome extension. Keys and the recovery phrase stay encrypted on your device. No telemetry, no analytics, no ads, and no personal data collected or sold." />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="stylesheet" href="css/style.css?v=usd1" />
+  <style>
+    :root{--cyan:#3ee0ff;--gold:#f0c36a;--stroke:rgba(62,224,255,.28);--gold-stroke:rgba(240,195,106,.35);--text:#e8f6ff;--muted:#8aa3b8}
+    main.policy{width:min(820px,calc(100% - 32px));margin:36px auto 80px}
+    .kicker{font-family:Syne,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-size:12px}
+    main.policy h2{font-family:Syne,sans-serif;font-size:clamp(30px,5vw,48px);line-height:1.06;margin-top:10px}
+    .meta{margin-top:10px;color:var(--muted);font-size:13px}
+    .summary{margin:28px 0;background:rgba(6,12,28,.62);border:1px solid var(--gold-stroke);border-radius:22px;padding:22px 24px}
+    .summary h3{font-family:Syne,sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+    .summary ul{list-style:none;display:grid;gap:10px}
+    .summary li{padding-left:26px;position:relative;line-height:1.5}
+    .summary li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#f3dfae,var(--gold),#a9844a)}
+    main.policy section{margin-top:30px}
+    main.policy section h3{font-family:Syne,sans-serif;font-size:20px;letter-spacing:.02em;margin-bottom:10px}
+    main.policy section p,main.policy section li{color:#c9d8e4;line-height:1.65;font-size:15px}
+    main.policy section ul{margin:8px 0 0 20px;display:grid;gap:6px}
+    main.policy a{color:var(--cyan)}
+    .rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold-stroke),transparent);margin:36px 0 0}
+    footer.policy{color:var(--muted);font-size:12px;margin-top:22px;line-height:1.6}
+    code{font-family:"JetBrains Mono",monospace;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="space" id="space"></div>
+  <header>
+    <a class="brand" href="blazar-apps.html" style="text-decoration:none;color:inherit">
+      <img src="bbc-icon.png" alt="Blazar Wallet icon" />
+      <div>
+        <h1>Blazar Wallet</h1>
+        <span>Chrome Extension · Privacy Policy</span>
+      </div>
+    </a>
+    <a class="connect" href="blazar-apps.html">Blazar Apps</a>
+  </header>
+  <main class="policy">
+    <p class="kicker">Chrome extension · Blazar Bot Chain</p>
+    <h2>Privacy Policy</h2>
+    <p class="meta">Extension: <strong>Blazar Wallet</strong> · Version 0.1.0-beta (manifest 0.1.0) · Publisher: Blazar Force · Effective December 25, 2026</p>
+    <p class="meta">Beta · AI security-reviewed, not yet independently audited.</p>
+
+    <div class="summary">
+      <h3>The short version</h3>
+      <ul>
+        <li>Private keys, recovery phrases, and the encrypted vault stay strictly local inside Chrome's extension storage (<code>chrome.storage.local</code>).</li>
+        <li>The vault is encrypted with PBKDF2-SHA256 (600,000 iterations) and AES-256-GCM.</li>
+        <li>Zero telemetry, zero analytics, zero ads, zero tracking, and zero external CDNs.</li>
+        <li>No personal data is collected or sold.</li>
+        <li>Network requests go only to the BBC RPC endpoint you configure.</li>
+      </ul>
+    </div>
+
+    <section>
+      <h3>1. What stays on your device</h3>
+      <p>Blazar Wallet is a standalone Chrome extension for Blazar Bot Chain. All private keys, recovery phrases, and vault encryption stay strictly local inside Chrome's extension storage (<code>chrome.storage.local</code>), encrypted with PBKDF2-SHA256 (600,000 iterations) + AES-256-GCM. The extension also stores local settings, such as the RPC URL you choose and your auto-lock preference, and the list of sites you have connected. This data is not sent to Blazar Force.</p>
+      <p>If you copy a recovery phrase, it is placed on your clipboard by your own action. The extension tries to clear that clipboard entry after 60 seconds, and only if the clipboard still holds that phrase.</p>
+    </section>
+
+    <section>
+      <h3>2. What we do not collect</h3>
+      <p>The extension has zero telemetry, zero analytics, zero ads, zero tracking, and zero external CDNs. It does not collect or sell personal data. It does not load remote scripts. All extension code, including the ML-DSA-65 WASM signer, is packaged inside the extension.</p>
+    </section>
+
+    <section>
+      <h3>3. Network requests</h3>
+      <p>Network requests go only to the user's configured BBC RPC endpoint (default <code>http://127.0.0.1:8645/rpc</code>, optional custom HTTPS RPC with explicit per-origin permission) and <code>https://explorer.blazarforce.net</code> if selected. Those requests are the chain queries and transaction broadcasts needed to show balances and to submit transactions you approve. They include public chain data such as your BBC address and signed transactions. They do not include your recovery phrase or your vault password.</p>
+      <p>A BBC node or RPC operator you choose can see the requests it receives, including your IP address, under that operator's own practices. The default endpoint is on your own computer.</p>
+    </section>
+
+    <section>
+      <h3>4. Websites you visit</h3>
+      <p>The extension injects the <code>window.blazar</code> provider on HTTPS pages and on local pages at <code>localhost</code> and <code>127.0.0.1</code>, so a dapp can ask to connect. A site receives your BBC address only after you approve the connection. Signing and sending also require your approval in the extension.</p>
+    </section>
+
+    <section>
+      <h3>5. Sharing and selling</h3>
+      <p>Because the extension does not collect personal data for Blazar Force, there is nothing to sell, rent, or share with advertisers or data brokers.</p>
+    </section>
+
+    <section>
+      <h3>6. Changes</h3>
+      <p>If this policy changes, the updated version will be posted on this page with a new effective date.</p>
+    </section>
+
+    <section>
+      <h3>7. Contact</h3>
+      <p>Project site: <a href="https://blazarforce.net">https://blazarforce.net</a>. Downloads and release files: <a href="https://github.com/cannergtfo-commits/blazar-wallet-downloads">https://github.com/cannergtfo-commits/blazar-wallet-downloads</a>. App listing: <a href="https://blazarforce.net/blazar-apps.html">https://blazarforce.net/blazar-apps.html</a>.</p>
+    </section>
+
+    <div class="rule"></div>
+    <footer class="policy">Blazar Wallet Chrome Extension · © 2026 Blazar Force. This page is the privacy policy for the Chrome extension.</footer>
+  </main>
+</body>
+</html>
