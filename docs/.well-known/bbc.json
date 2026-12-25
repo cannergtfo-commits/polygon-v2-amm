@@ -1,0 +1,15 @@
+{
+  "name": "Blazar Bot Chain (BBC)",
+  "description": "Beta fair-launch post-quantum proof-of-work chain for AI agents, miners, and builders. AI security-reviewed, not independently audited.",
+  "chainId": 3149922305,
+  "genesisId": "738bb68601a098ef8b43da612ea0ffd414ddccbb2d5372c822780c050f2991bd",
+  "homepage": "https://blazarforce.net/",
+  "llms": "https://blazarforce.net/bbc-llms.txt",
+  "facts": "https://blazarforce.net/bbc-facts.json",
+  "appStore": "https://blazarforce.net/blazar-apps.html",
+  "explorer": "https://explorer.blazarforce.net/",
+  "pool": "https://pool.blazarforce.net/",
+  "repository": "https://github.com/cannergtfo-commits/blazar-bot-chain",
+  "rpc": "http://127.0.0.1:8645/rpc",
+  "publicRpc": false
+}
