@@ -12,7 +12,7 @@
   if (!row || !grid) return;
 
   // BBC apps by exact shelf name, plus any future title whose name starts with "BBC".
-  var BBC_NAMES = ["BBC Miner & Node (Blazar Bot Chain)", "Blazar Wallet", "BBC Mining Pool", "Blazar Wallet — Chrome Extension"];
+  var BBC_NAMES = ["BBC Miner & Node (Blazar Bot Chain)", "Blazar Wallet", "BBC Mining Pool", "Blazar Wallet — Chrome Extension", "Blazar Wallet — Android (APK)"];
   function isBbc(name) {
     name = String(name || "").trim();
     return BBC_NAMES.indexOf(name) !== -1 || /^BBC\b/.test(name);
