@@ -1,26 +1,26 @@
 /* Blazar Wallet Chrome Extension listing for the Blazar Apps shelf (added December 25, 2026).
-   Release extension-v0.1.0-beta (beta / prerelease) of https://github.com/cannergtfo-commits/blazar-wallet-downloads
+   Release extension-v0.1.1-beta (beta / prerelease) of https://github.com/cannergtfo-commits/blazar-wallet-downloads
    Beta · AI security-reviewed, not yet independently audited. */
 (function () {
-  var B = "https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/extension-v0.1.0-beta/";
+  var B = "https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/extension-v0.1.1-beta/";
   var apps = (window.SEALFORGE_APPS = window.SEALFORGE_APPS || []);
   apps.push({
     name: "Blazar Wallet — Chrome Extension",
     kind: "tool",
     platform: "Chrome",
     icon: "bbc-icon.png",
-    version: "0.1.0-beta beta",
+    version: "0.1.1-beta",
     updated: "December 25, 2026",
-    size: "227 KB",
-    summary: "Chrome extension wallet for Blazar Bot Chain mainnet. Adds the window.blazar provider so Blazar Bazaar and other BBC dapps can ask you to connect and to sign transactions. Standalone encrypted vault and a post-quantum ML-DSA-65 WASM signer.",
-    hint: "Chrome Web Store submission in progress. Until then, unzip and use Load unpacked in chrome://extensions.",
-    notes: "Beta · AI security-reviewed, not yet independently audited. Chrome Web Store submission in progress. Load unpacked: download the zip and check the SHA-256, unzip it (manifest.json is at the top of the folder), open chrome://extensions, turn on Developer mode, click Load unpacked, and select that folder. Default RPC is your local BBC node at http://127.0.0.1:8645/rpc. The zip manifest version is 0.1.0. Privacy policy: https://blazarforce.net/blazar-extension-privacy.html. Release page: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/extension-v0.1.0-beta",
+    size: "229 KB",
+    summary: "Chrome extension wallet for Blazar Bot Chain mainnet. Adds the window.blazar provider so Blazar Bazaar and other BBC dapps can ask you to connect and to sign transactions, including dapp-initiated NFT transfer signing (nftTransfer). Standalone encrypted vault and a post-quantum ML-DSA-65 WASM signer.",
+    hint: "Chrome Web Store submission is under review. Until then, unzip and use Load unpacked in chrome://extensions.",
+    notes: "Beta · AI security-reviewed, not yet independently audited. New in 0.1.1: dapp-initiated NFT transfer signing (nftTransfer via window.blazar) with canonical bbc1q… recipient display, collection/item ID validation, and 10 BBC storage-deposit / combined fee+deposit caps. Chrome Web Store submission is under review. Load unpacked: download the zip and check the SHA-256, unzip it (manifest.json is at the top of the folder), open chrome://extensions, turn on Developer mode, click Load unpacked, and select that folder. Default RPC is your local BBC node at http://127.0.0.1:8645/rpc. The zip manifest version is 0.1.1. Privacy policy: https://blazarforce.net/blazar-extension-privacy.html. Release page: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/extension-v0.1.1-beta",
     downloads: [
-      { label: "Download Chrome extension", href: B + "blazar-wallet-extension-0.1.0-beta.zip", sha256: "0cf99aa43eb1ecb74bfbc87383ddc240c3ce2dcbbadc610030dc5dc231fe929e" }
+      { label: "Download Chrome extension", href: B + "blazar-wallet-extension-0.1.1-beta.zip", sha256: "08c18715cc3ab13dc737bf7d57509907239b03d8ada0717c1ba650ac0175721b" }
     ],
     links: [
       { label: "SHA256SUMS.txt", href: B + "SHA256SUMS.txt" },
-      { label: "Release page", href: "https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/extension-v0.1.0-beta" },
+      { label: "Release page", href: "https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/extension-v0.1.1-beta" },
       { label: "Privacy policy", href: "blazar-extension-privacy.html" }
     ]
   });
