@@ -16,7 +16,7 @@
     hint: "Sideload: download the APK, open it on your phone, and allow installs from your browser or Files app if Android asks.",
     notes: "Beta · AI security-reviewed, not yet independently audited. Release-signed APK for arm64-v8a phones on Android 9+. Sideload: download the APK and check the SHA-256, open it from your browser downloads or the Files app, allow installs from that app if Android asks, then tap Install. If you installed an earlier debug build of the mobile wallet, uninstall it first. Simplified mainnet atomic swaps for BBC/POL and BBC/Base USDC use pinned BBC, Polygon and Base mainnet swap contracts; BBC/SOL atomic swaps: coming soon. Signing certificate SHA-256 fingerprint (CN=BlazarForce): 9a61c78e29f9ec2e0893b54aef9e0b7a4919702214e6b7be92e4ee9e1745e020. Release page: https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/mobile-v0.2.0-beta.1",
     downloads: [
-      { label: "Download Android APK", href: B + "blazar-wallet-mobile-0.2.0-beta.1-arm64.apk", sha256: "33c6368a7b2b32b146c51f006a32c85fa58e1997422068a553005e83a6163c54" }
+      { label: "Download Android APK", href: B + "blazar-wallet-mobile-0.2.0-beta.1-arm64.apk", sha256: "f7a94560006781365d8e6b5bddcd32cefb14db898903905938ccb0206cae9410" }
     ],
     links: [
       { label: "SHA-256 file", href: B + "blazar-wallet-mobile-0.2.0-beta.1-arm64.apk.sha256" },
