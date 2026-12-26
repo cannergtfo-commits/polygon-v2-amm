@@ -79,14 +79,19 @@ window.SEALFORGE_APPS = [
     sha256: "765959936caeb7b27d8ba2825c26235da6fe0639042a3fbb0a42847292b70c26"
   },
   {
-    name: "Mythbind",
-    kind: "game",
-    icon: "mythbind-icon.png",
-    play: "https://blazarforce.net/mythbind/",
-    version: "0.1",
-    updated: "October 26, 2026",
-    summary: "Browser Pokémon-like creature RPG on Polygon. Catch beasts, battle, and trade with BzB.",
-    notes: "Play in the browser. Market and Inscribe use Polygon mainnet. The Game Wallet stays on the device."
+    name: "VTuberCam (Preview)",
+    kind: "tool",
+    icon: "vtubercam-icon.png",
+    file: "VTuberCam-0.5.0.apk",
+    href: "https://github.com/cannergtfo-commits/polygon-v2-amm/releases/download/blazar-apps/VTuberCam-0.5.0.apk",
+    match: "VTuberCam",
+    version: "0.5.0",
+    size: "39.5 MB",
+    updated: "December 25, 2026",
+    summary: "Offline 3D VTuber camera app for Android with Spiral, real-time face, arm & hand tracking, voice FX, and recording.",
+    notes: "Temporary preview build for testing (debug-signed, package com.vtubercam). Spiral is the built-in full-body 3D avatar, with face, arm, hand, and finger tracking, a studio backdrop, voice pitch FX, and recording to the Gallery. Works offline. Allow camera and microphone when asked. Android asks before the install: allow installs from the browser or Files app if prompted.",
+    shots: ["vtubercam/v05-spiral.jpg"],
+    sha256: "b30308b7e55988503347a7d4547709c2c715deeeed82ed0cd7f02f89d801cf41"
   },
   {
     name: "Blazar Reader",
