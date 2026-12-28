@@ -82,16 +82,16 @@ window.SEALFORGE_APPS = [
     name: "VTuberCam (Preview)",
     kind: "tool",
     icon: "vtubercam-icon.png",
-    file: "VTuberCam-0.7.0.apk",
-    href: "https://github.com/cannergtfo-commits/polygon-v2-amm/releases/download/blazar-apps/VTuberCam-0.7.0.apk",
+    file: "VTuberCam-0.7.1.apk",
+    href: "https://github.com/cannergtfo-commits/polygon-v2-amm/releases/download/blazar-apps/VTuberCam-0.7.1.apk",
     match: "VTuberCam",
-    version: "0.7.0",
-    size: "49.0 MB",
+    version: "0.7.1",
+    size: "49.2 MB",
     updated: "December 28, 2026",
     summary: "Offline 3D & layered 2D puppet VTuber camera app for Android with Jellyfish and Spiral — live head, arm, hand gesture & hair tracking, voice FX, and recording.",
-    notes: "Temporary preview build for testing (debug-signed, package com.vtubercam). v0.7.0 upgrades 2D mode for both Jellyfish and Spiral into live layered 2D puppets with head roll, 2.5D face parallax, live expressions, spring-physics hair/braid sway, articulated arm tracking, and frame-swapped hand gestures (open, fist, peace, point) alongside full-body 3D VRM mode, voice pitch FX, and Gallery recording. Works offline. Allow camera and microphone when asked.",
+    notes: "Temporary preview build for testing (debug-signed, package com.vtubercam). v0.7.1 enlarges Spiral's 2D puppet arms so they match her body and bust (shoulders under the fur mantle, adult arm length, face-sized hands). Jellyfish is unchanged. v0.7.0 upgrades 2D mode for both Jellyfish and Spiral into live layered 2D puppets with head roll, 2.5D face parallax, live expressions, spring-physics hair/braid sway, articulated arm tracking, and frame-swapped hand gestures (open, fist, peace, point) alongside full-body 3D VRM mode, voice pitch FX, and Gallery recording. Works offline. Allow camera and microphone when asked.",
     shots: ["vtubercam/v06-jellyfish.jpg", "vtubercam/v05-spiral.jpg"],
-    sha256: "ea92477eac49b177765b64454f0855d4d99595ecce0f916fd89f9af1eed243fb"
+    sha256: "4f3571dd2daf3728c4705d5af657cd208cff7575d3ed2867b1b26c50ad674613"
   },
   {
     name: "Blazar Reader",
