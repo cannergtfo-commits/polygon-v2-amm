@@ -21,6 +21,7 @@
     links: [
       { label: "SHA256SUMS.txt", href: B + "SHA256SUMS.txt" },
       { label: "Release page", href: "https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/tag/extension-v0.1.2-beta" },
+      { label: "Developer guide", href: "https://github.com/cannergtfo-commits/blazar-wallet-downloads/blob/main/extension-docs/DEVELOPERS.md" },
       { label: "Privacy policy", href: "blazar-extension-privacy.html" }
     ]
   });
