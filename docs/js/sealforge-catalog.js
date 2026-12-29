@@ -82,16 +82,16 @@ window.SEALFORGE_APPS = [
     name: "VTuberCam (Preview)",
     kind: "tool",
     icon: "vtubercam-icon.png",
-    file: "VTuberCam-0.8.0.apk",
-    href: "https://github.com/cannergtfo-commits/polygon-v2-amm/releases/download/blazar-apps/VTuberCam-0.8.0.apk",
+    file: "VTuberCam-0.8.1.apk",
+    href: "https://github.com/cannergtfo-commits/polygon-v2-amm/releases/download/blazar-apps/VTuberCam-0.8.1.apk",
     match: "VTuberCam",
-    version: "0.8.0",
-    size: "52.6 MB",
+    version: "0.8.1",
+    size: "52.9 MB",
     updated: "December 28, 2026",
     summary: "Offline 3D & layered 2D puppet VTuber camera app for Android with Jellyfish and Spiral — live head, arm, hand gesture & hair tracking, voice FX, and recording.",
-    notes: "Temporary preview build for testing (debug-signed, package com.vtubercam). v0.8.0 brings more detailed 3D models for both Jellyfish (richer sky-blue bell hair with outlines, bigger galaxy eyes, bold dark-navy eye marks, sculpted silver spiky collar with amethyst pendant, smoother hoodie sleeves) and Spiral (sculpted Nordic face with natural lips and freckles, cool ash-platinum hair, unified charcoal-slate wool tunic, draped wolf-fur mantle, antique-bronze brooch and buckle, hip cross-strap, and stitched leather satchel). v0.7.1 enlarges Spiral's 2D puppet arms so they match her body and bust (shoulders under the fur mantle, adult arm length, face-sized hands). Jellyfish is unchanged. v0.7.0 upgrades 2D mode for both Jellyfish and Spiral into live layered 2D puppets with head roll, 2.5D face parallax, live expressions, spring-physics hair/braid sway, articulated arm tracking, and frame-swapped hand gestures (open, fist, peace, point) alongside full-body 3D VRM mode, voice pitch FX, and Gallery recording. Works offline. Allow camera and microphone when asked.",
+    notes: "Temporary preview build for testing (debug-signed, package com.vtubercam). v0.8.1 redraws Spiral's 2D fist, peace and point as realistic hands and fills the open-hand gap. Palm, back and side views were added for every gesture on both characters, and the view is picked from the palm normal with hysteresis. v0.8.0 brings more detailed 3D models for both Jellyfish (richer sky-blue bell hair with outlines, bigger galaxy eyes, bold dark-navy eye marks, sculpted silver spiky collar with amethyst pendant, smoother hoodie sleeves) and Spiral (sculpted Nordic face with natural lips and freckles, cool ash-platinum hair, unified charcoal-slate wool tunic, draped wolf-fur mantle, antique-bronze brooch and buckle, hip cross-strap, and stitched leather satchel). v0.7.1 enlarges Spiral's 2D puppet arms so they match her body and bust (shoulders under the fur mantle, adult arm length, face-sized hands). Jellyfish is unchanged. v0.7.0 upgrades 2D mode for both Jellyfish and Spiral into live layered 2D puppets with head roll, 2.5D face parallax, live expressions, spring-physics hair/braid sway, articulated arm tracking, and frame-swapped hand gestures (open, fist, peace, point) alongside full-body 3D VRM mode, voice pitch FX, and Gallery recording. Works offline. Allow camera and microphone when asked.",
     shots: ["vtubercam/v06-jellyfish.jpg", "vtubercam/v05-spiral.jpg"],
-    sha256: "585a678e25516c1c18a3b841729f1df02b72ec162d7e8b9a8c2484c0d1617e11"
+    sha256: "55d75bbf79fc7c98a6c2e682ea6987448d67353aa0a7c19bbf8b9631b2a3f1db"
   },
   {
     name: "Blazar Reader",
