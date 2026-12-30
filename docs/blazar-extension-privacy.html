@@ -43,7 +43,7 @@
   <main class="policy">
     <p class="kicker">Chrome extension · Blazar Bot Chain</p>
     <h2>Privacy Policy</h2>
-    <p class="meta">Extension: <strong>Blazar Wallet</strong> · Version 0.1.0-beta (manifest 0.1.0) · Publisher: Blazar Force · Effective December 25, 2026</p>
+    <p class="meta">Extension: <strong>Blazar Wallet</strong> · Version 0.1.3-beta (manifest 0.1.3) · Publisher: Blazar Force · Effective December 30, 2026</p>
     <p class="meta">Beta · AI security-reviewed, not yet independently audited.</p>
 
     <div class="summary">
@@ -53,7 +53,7 @@
         <li>The vault is encrypted with PBKDF2-SHA256 (600,000 iterations) and AES-256-GCM.</li>
         <li>Zero telemetry, zero analytics, zero ads, zero tracking, and zero external CDNs.</li>
         <li>No personal data is collected or sold.</li>
-        <li>Network requests go only to the BBC RPC endpoint you configure.</li>
+        <li>Network requests go only to the BBC RPC endpoint: the public BBC RPC by default, or the local node or other RPC you configure.</li>
       </ul>
     </div>
 
@@ -70,8 +70,8 @@
 
     <section>
       <h3>3. Network requests</h3>
-      <p>Network requests go only to the user's configured BBC RPC endpoint (default <code>http://127.0.0.1:8645/rpc</code>, optional custom HTTPS RPC with explicit per-origin permission) and <code>https://explorer.blazarforce.net</code> if selected. Those requests are the chain queries and transaction broadcasts needed to show balances and to submit transactions you approve. They include public chain data such as your BBC address and signed transactions. They do not include your recovery phrase or your vault password.</p>
-      <p>A BBC node or RPC operator you choose can see the requests it receives, including your IP address, under that operator's own practices. The default endpoint is on your own computer.</p>
+      <p>The default public BBC RPC server receives your IP address, wallet addresses, transaction lookups and request timing to serve chain data. You can switch to a local node in the extension settings.</p>
+      <p>Network requests go only to the BBC RPC endpoint configured in the extension. By default this is the public BBC RPC at <code>https://rpc.blazarforce.net/rpc</code>, operated by Blazar Force. You can instead choose a local node (<code>http://127.0.0.1</code>, <code>http://localhost</code> or <code>http://[::1]</code>) or another HTTPS RPC, which asks for your permission for that origin. These requests are the chain queries and transaction broadcasts needed to show balances and to submit transactions you approve. They include public chain data such as your BBC address and signed transactions. They do not include your recovery phrase or your vault password. The RPC operator you use can see the requests it receives, including your IP address, and the BBC addresses and signed transactions in them. This includes transaction lookups: when a submission's outcome is unknown, or when a site asks for a transaction's status, the extension asks the RPC about that transaction id. The RPC operator can also see when requests are made and how often, that is, the timing of your requests. A local node keeps those requests on your computer. If you used version 0.1.2 with its default local node, version 0.1.3 moves you to the public RPC once and shows a notice with a “Restore Local Node” button.</p>
     </section>
 
     <section>
