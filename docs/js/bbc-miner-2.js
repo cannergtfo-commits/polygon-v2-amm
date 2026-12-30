@@ -1,21 +1,13 @@
 /* BBC Miner 2 listing for the Blazar Apps shelf (prepared December 29, 2026).
-   DRAFT: draft: true keeps this card hidden unless the page is opened with ?draft=1.
-   Remove draft: true only when the Miner 2 release exists.
-   PLACEHOLDERS to fill in after the release is published (proposed tag v0.2.0 of
-   https://github.com/cannergtfo-commits/bbc-miner-pool):
-     - the tag in B, if the release tag is not v0.2.0
-     - WIN_SHA / LIN_SHA, from the release's SHA256SUMS.txt
-     - version and updated date
    Mines to the existing pool at pool.blazarforce.net, same as the BBC Mining Pool card.
    The card is moved to the top of the shelf (owner request, December 29, 2026). */
 (function () {
   var B = "https://github.com/cannergtfo-commits/bbc-miner-pool/releases/download/v0.2.0/";
-  var WIN_SHA = "PLACEHOLDER_WINDOWS_SHA256";
-  var LIN_SHA = "PLACEHOLDER_LINUX_SHA256";
+  var WIN_SHA = "b681246893975f3fd323917d696938dd68ef9d882891b35db0cef871d96d15a1";
+  var LIN_SHA = "7477cacd93d9cd6bdae1df7213fc3c93f43608db53bdb718188c457262682e2f";
   var apps = (window.SEALFORGE_APPS = window.SEALFORGE_APPS || []);
   apps.push({
     name: "BBC Miner 2",
-    draft: true,
     kind: "tool",
     platform: "Windows / Linux",
     icon: "bbc-miner-2-icon.png",
