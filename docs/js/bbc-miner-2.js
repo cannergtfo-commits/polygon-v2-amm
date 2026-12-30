@@ -7,8 +7,7 @@
      - WIN_SHA / LIN_SHA, from the release's SHA256SUMS.txt
      - version and updated date
    Mines to the existing pool at pool.blazarforce.net, same as the BBC Mining Pool card.
-   The script loads after blazar-mobile-wallet.js, and the card is placed right after
-   the Blazar Wallet Android card, so Blazar Wallet stays 3rd and BBC Mining Pool 4th. */
+   The card is moved to the top of the shelf (owner request, December 29, 2026). */
 (function () {
   var B = "https://github.com/cannergtfo-commits/bbc-miner-pool/releases/download/v0.2.0/";
   var WIN_SHA = "PLACEHOLDER_WINDOWS_SHA256";
@@ -43,19 +42,10 @@
     ]
   });
 
-  // Place BBC Miner 2 right after the Blazar Wallet Android card (end of the BBC group),
-  // falling back to right after the BBC Mining Pool card.
+  // Show BBC Miner 2 first on the shelf (owner request, December 29, 2026).
+  // Only this card moves; every other card keeps its relative order.
   var me = apps.length - 1;
-  var anchor = -1;
-  for (var i = 0; i < me; i++) {
-    if (apps[i] && apps[i].name === "Blazar Wallet — Android (APK)") anchor = i;
-  }
-  if (anchor < 0) {
-    for (var j = 0; j < me; j++) {
-      if (apps[j] && apps[j].name === "BBC Mining Pool") anchor = j;
-    }
-  }
-  if (anchor >= 0 && anchor + 1 !== me) {
-    apps.splice(anchor + 1, 0, apps.pop());
+  if (me > 0 && apps[me] && apps[me].name === "BBC Miner 2") {
+    apps.unshift(apps.pop());
   }
 })();
