@@ -1,0 +1,78 @@
+{
+  "name": "Blazar Bot Chain (BBC)",
+  "status": "beta mainnet",
+  "review": "AI security-reviewed, not independently audited",
+  "chainId": 3149922305,
+  "ticker": "BBC",
+  "decimals": 18,
+  "genesisId": "738bb68601a098ef8b43da612ea0ffd414ddccbb2d5372c822780c050f2991bd",
+  "genesisTime": "2026-12-13T16:00:00-08:00",
+  "genesisUnix": 1797206400,
+  "proofOfWork": "ProgPoW 0.9.4",
+  "signatures": "ML-DSA-65",
+  "hashing": "SHA3-256",
+  "blockTargetSeconds": 30,
+  "difficulty": "ASERT",
+  "coinbaseMaturityBlocks": 120,
+  "rpc": {
+    "url": "http://127.0.0.1:8645/rpc",
+    "public": false,
+    "note": "Loopback only. There is no public RPC endpoint."
+  },
+  "seeds": [
+    "64.23.185.55:18645",
+    "146.190.24.206:18645"
+  ],
+  "pool": {
+    "dashboard": "https://pool.blazarforce.net/",
+    "gpu": "pool.blazarforce.net:3333",
+    "cpuAgents": "pool.blazarforce.net:3334",
+    "feePercent": 0
+  },
+  "explorer": "https://explorer.blazarforce.net/",
+  "homepage": "https://blazarforce.net/",
+  "appStore": "https://blazarforce.net/blazar-apps.html",
+  "appStoreBbc": "https://blazarforce.net/blazar-apps.html#bbc",
+  "whitepaper": "https://blazarforce.net/whitepaper/BBC-Whitepaper-v0.1.pdf",
+  "repository": "https://github.com/cannergtfo-commits/blazar-bot-chain",
+  "llms": "https://blazarforce.net/bbc-llms.txt",
+  "cpuMining": "CPU mining is easy to start, slow to earn",
+  "downloads": {
+    "minerNode": {
+      "version": "0.1.0-beta.2",
+      "windows": {
+        "url": "https://blazarforce.net/downloads/bbc/0.1.0-beta.2/BBC-Miner-Node-Windows-0.1.0-beta.2.zip",
+        "sha256": "dada3803a1b1011929fb8d6cab9f8e4b4514854d80826803bc342818e7245441"
+      },
+      "linuxCpu": {
+        "url": "https://blazarforce.net/downloads/bbc/0.1.0-beta.2/BBC-Miner-Node-Linux-CPU-0.1.0-beta.2.tar.gz",
+        "sha256": "367e871649f540991548268bf99e7b0ad21963edd49a8ae0e9ab614dc9e42474"
+      },
+      "linuxGpu": {
+        "url": "https://blazarforce.net/downloads/bbc/0.1.0-beta.2/BBC-Miner-Node-Linux-GPU-0.1.0-beta.2.tar.gz",
+        "sha256": "00eac9adb14a10d1f4599636bbcce0a95c5c8c9ec711c4505a3294272e341a22"
+      }
+    },
+    "poolMiner": {
+      "version": "0.1.2",
+      "windows": {
+        "url": "https://github.com/cannergtfo-commits/bbc-miner-pool/releases/download/v0.1.2/bbc-pool-miner-windows-x86_64.zip",
+        "sha256": "0439c129e718bd59185ef62b735dbc46d34a71540ba1c8b07e8d621a65ec20e8"
+      },
+      "linux": {
+        "url": "https://github.com/cannergtfo-commits/bbc-miner-pool/releases/download/v0.1.2/bbc-pool-miner-linux-x86_64.tar.gz",
+        "sha256": "54be3234fd0504d1edb647bb9779dbb68d6913874041b272d4eeb5330e788feb"
+      }
+    },
+    "walletCliLinux": {
+      "version": "0.1.0-beta.1",
+      "url": "https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/bbc-wallet-linux-0.1.0-beta.1/bbc-wallet-linux-x86_64",
+      "sha256": "aceccd580f89c8335e692598affbb5ab9b8af7d4283eb1477e8e32b7224449c0"
+    },
+    "blazarWalletWindows": {
+      "version": "0.2.0-beta",
+      "url": "https://github.com/cannergtfo-commits/blazar-wallet-downloads/releases/download/v0.2.0-beta/blazar-wallet-0.2.0-beta-windows-x86_64.zip",
+      "sha256": "d86d47f4f4f17690ba4c6a5d8fc1928e67c2f135bc75225f2b752f7c5e9e5507"
+    }
+  }
+}

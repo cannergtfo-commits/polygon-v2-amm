@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BlazarSwap</title>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="css/style.css?v=desk1" />
+  <style>
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .wallet-menu{position:relative}
+    .wallet-drop{position:absolute;right:0;top:calc(100% + 8px);min-width:168px;padding:6px;background:rgba(6,12,28,.96);border:1px solid var(--stroke);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);z-index:40}
+    .wallet-drop button{width:100%;text-align:left;font-family:Syne,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:transparent;border:0;border-radius:10px;padding:10px 12px;cursor:pointer}
+    .wallet-drop button:hover{background:rgba(62,224,255,.12);color:var(--cyan)}
+    .seal-btn{position:static;left:auto;top:auto;transform:none;display:flex;align-items:center;height:40px;max-width:180px;padding:0;border:0;background:transparent;z-index:6;line-height:0}
+    .seal-btn img{height:40px;width:auto;max-width:100%;object-fit:contain;display:block}
+    .head-links{display:flex;align-items:center;gap:8px}
+    .desk{width:100%;margin:0}
+    .desk-live .tabs{display:flex}
+    .trade-row{display:grid;grid-template-columns:minmax(340px,520px) minmax(0,1fr);gap:18px;align-items:stretch}
+    .chart-wrap{margin:0;min-width:0}
+    .chart-frame{position:relative;height:520px;min-height:520px;background:#030712;overflow:hidden}
+    .chart-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#030712;opacity:0;transition:opacity .32s ease;pointer-events:none}
+    .chart-frame iframe.live{opacity:1;pointer-events:auto}
+    .chart-frame.pending iframe.live{opacity:.62}
+    .chart-empty{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted);opacity:0;transition:opacity .32s ease}
+    .chart-frame.show-empty iframe{opacity:0;pointer-events:none}
+    .chart-frame.show-empty .chart-empty{opacity:1}
+    .chart-meta,.chart-note,.fine p,.status{color:var(--muted);font-size:13px;line-height:1.45}
+    .chart-note{margin-top:8px}
+    .pane[hidden],.trade-row[hidden]{display:none!important}
+    .slip-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .slip-picks{display:inline-flex;align-items:center;gap:6px}
+    .slip-picks button{font-family:Sora,sans-serif;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--stroke);border-radius:999px;padding:4px 8px;cursor:pointer}
+    .slip-picks button.on{color:#021018;background:linear-gradient(90deg,#3ee0ff,#7af);border-color:transparent}
+    .slip-input{width:58px!important;max-width:58px;font-size:14px!important;font-weight:600;margin:0!important;padding:4px 6px!important;background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:8px;color:var(--text)}
+    .stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+    .stats-grid article{border:1px solid var(--stroke);border-radius:16px;padding:12px;background:rgba(0,0,0,.22);min-width:0}
+    .stats-grid b{display:block;font-family:Sora,sans-serif;font-size:18px;font-weight:600;word-break:break-word}
+    .stats-grid small{color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+    .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .actions .primary,.actions .ghost{width:100%}
+    details.fine{margin:12px 0;color:var(--muted);font-size:13px}
+    details.fine summary{cursor:pointer;color:var(--cyan);font-family:Syne,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+    .board-wrap{overflow:auto;border:1px solid var(--stroke);border-radius:16px}
+    table.board{width:100%;border-collapse:collapse;font-size:13px}
+    table.board th,table.board td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--stroke);white-space:nowrap}
+    table.board th{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+    .row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+    select,input.amt{width:100%}
+    .leg select{width:auto;max-width:46%}
+    .tok-pick{position:relative;flex:none}
+    .tok-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+    .tok-btn{display:inline-flex;align-items:center;gap:8px;min-width:108px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);color:var(--text);border-radius:12px;padding:6px 10px;cursor:pointer;font-family:Sora,sans-serif;font-size:14px}
+    .tok-btn img,.tok-row img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#111;flex:none}
+    .tok-btn img[hidden],.tok-row img[hidden]{display:none}
+    .tok-menu{position:absolute;right:0;top:calc(100% + 6px);width:min(280px,70vw);max-height:340px;overflow:auto;background:rgba(6,12,28,.98);border:1px solid var(--stroke);border-radius:14px;z-index:40;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+    .tok-search{width:100%;margin:0 0 8px;padding:8px 10px;font-size:14px;font-weight:500;background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:10px;color:var(--text)}
+    .tok-row{display:flex;gap:8px;width:100%;align-items:center;background:transparent;border:0;color:var(--text);padding:7px 6px;border-radius:10px;cursor:pointer;text-align:left}
+    .tok-row span{display:flex;flex-direction:column;min-width:0}
+    .tok-row b{font-size:13px;font-weight:600}
+    .tok-row small{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tok-row:hover{background:rgba(62,224,255,.12)}
+    .tok-menu{width:min(320px,78vw)}
+    .tok-row .tok-meta{flex:1;min-width:0}
+    .tok-bal{margin-left:auto;flex:none;font-size:12px;font-variant-numeric:tabular-nums;color:var(--cyan);padding-left:8px;white-space:nowrap}
+    .pos-card{border:1px solid var(--stroke);border-radius:16px;padding:12px;margin-top:10px;background:rgba(0,0,0,.22)}
+    .pos-card h4{font-family:Sora,sans-serif;font-size:15px;font-weight:600;margin:0 0 6px}
+    .pos-meta{color:var(--muted);font-size:13px;line-height:1.4}
+    .pos-slide{display:flex;align-items:center;gap:10px;margin:10px 0}
+    .pos-slide input[type=range]{flex:1;accent-color:#3ee0ff}
+    .pos-slide b{min-width:42px;text-align:right}
+    .pos-venue{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;color:var(--cyan);letter-spacing:.02em;vertical-align:middle}
+    .pos-in{color:var(--cyan)}
+    .pos-out{color:#ffb15e}
+    .pos-manage{display:inline-block;margin-top:8px;color:var(--cyan);font-size:13px;font-weight:600}
+    .pf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+    .pf-net{font-family:Sora,sans-serif;font-size:32px;font-weight:600;line-height:1.1;margin:4px 0}
+    .pf-sub{color:var(--muted);font-size:13px}
+    .pf-look{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+    .pf-look input{flex:1;min-width:220px;padding:9px 12px;font-size:13px;background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:12px;color:var(--text);font-family:Sora,sans-serif}
+    .pf-sec{border:1px solid var(--stroke);border-radius:16px;padding:12px;margin-top:14px;background:rgba(0,0,0,.22)}
+    .pf-sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .pf-sec-head h4{margin:0;font-family:Syne,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--muted);font-weight:600}
+    .pf-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--stroke)}
+    .pf-row:last-child{border-bottom:0}
+    .pf-who{display:flex;align-items:center;gap:10px;min-width:0}
+    .pf-logo{width:28px;height:28px;border-radius:50%;background:#111a2e;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--cyan);overflow:hidden}
+    .pf-logo img{width:100%;height:100%;object-fit:cover}
+    .pf-names{display:flex;flex-direction:column;min-width:0}
+    .pf-names b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pf-names small,.pf-nums small{color:var(--muted);font-size:12px}
+    .pf-nums{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-variant-numeric:tabular-nums;flex:none}
+    .pf-nums b{font-size:14px;font-weight:600}
+    .pf-link{background:transparent;border:0;color:var(--cyan);font-size:13px;font-weight:600;cursor:pointer;padding:8px 4px}
+    .pf-links{display:flex;justify-content:space-between;flex-wrap:wrap}
+    .pf-group{border:1px solid var(--stroke);border-radius:14px;padding:10px;margin-top:10px;background:rgba(3,7,18,.35)}
+    .pf-group-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:6px}
+    .pf-count{font-size:11px;color:var(--muted);border:1px solid var(--stroke);border-radius:999px;padding:1px 7px}
+    .pf-pos{border-top:1px solid var(--stroke);padding:10px 2px 4px}
+    .pf-pos-top{display:flex;justify-content:space-between;gap:10px}
+    .pf-pos-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .pf-pos-foot .pos-manage{margin-top:0;margin-left:auto}
+    .pf-tag{font-size:11px;border:1px solid var(--stroke);border-radius:999px;padding:2px 8px;color:var(--muted)}
+    .pf-debt{color:#ffb15e}
+    .pf-skel-box{display:grid;gap:10px;padding:6px 0}
+    .pf-skel{display:block;height:34px;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(62,224,255,.10),rgba(255,255,255,.04));background-size:200% 100%;animation:pfshim 1.2s linear infinite}
+    .pf-skel-wide{width:180px;height:30px}
+    @keyframes pfshim{from{background-position:200% 0}to{background-position:-200% 0}}
+    #msStake{max-width:560px;margin:0 auto}
+    #pane-stake [hidden]{display:none!important}
+    #msStake h3{margin:0}
+    .ms-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .ms-pill{font-size:11px;border:1px solid var(--stroke);border-radius:999px;padding:2px 9px;color:var(--muted)}
+    .ms-pill-warn{color:#ffb15e;border-color:rgba(255,177,94,.5)}
+    .ms-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+    .ms-stats small{display:block;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+    .ms-stats b{display:block;font-family:Sora,sans-serif;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ms-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--stroke);border-radius:999px;margin-bottom:10px}
+    .ms-seg button{font-family:Syne,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:transparent;border:0;border-radius:999px;padding:8px;cursor:pointer}
+    .ms-seg button.on{color:#021018;background:linear-gradient(90deg,#3ee0ff,#7af)}
+    .ms-leg{margin-bottom:10px}
+    .ms-leg .leg-top b{color:var(--text);font-weight:600}
+    .ms-link{background:transparent;border:0;color:var(--cyan);font-family:Sora,sans-serif;font-size:12px;font-weight:600;cursor:pointer;padding:2px 4px}
+    .ms-link:disabled{color:var(--muted);cursor:default}
+    .ms-hint{color:var(--muted);font-size:12px;margin:6px 0 0;text-align:center}
+    .ms-more-body .ms-hint{text-align:left;margin:0 0 6px}
+    #msLog,#stakeLog{min-height:0;margin-top:6px;font-size:13px;text-align:center}
+    .ms-block{margin-top:22px}
+    .ms-block-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+    .ms-head-actions{display:inline-flex;align-items:center;gap:8px}
+    button.ms-sm{padding:6px 12px;font-size:10px}
+    #pane-stake button:disabled{opacity:.45;cursor:not-allowed}
+    .ms-tok{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(62,224,255,.1)}
+    .ms-tok:last-child{border-bottom:0}
+    .ms-tok .pf-logo{width:24px;height:24px}
+    .ms-tok .ms-sym{font-weight:600;font-size:14px}
+    .ms-tok .ms-amt{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
+    .ms-tok .ms-amt small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+    .ms-empty{color:var(--muted);font-size:13px;padding:8px 0}
+    .ms-strip{display:flex;align-items:center;gap:10px;width:100%;padding:9px 0;background:transparent;border:0;border-bottom:1px solid rgba(62,224,255,.1);color:var(--text);cursor:pointer;text-align:left;font-family:Sora,sans-serif}
+    .ms-strip .pf-logo{width:22px;height:22px}
+    .ms-strip .ms-sym{font-weight:600;font-size:13px;min-width:44px}
+    .ms-strip .ms-rate{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+    .ms-strip .ms-mini{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;min-width:40px}
+    .ms-strip .ms-mini i{display:block;height:100%;background:linear-gradient(90deg,#3ee0ff,#7af)}
+    .ms-strip .ms-state{font-size:11px;color:var(--muted);white-space:nowrap;min-width:52px;text-align:right}
+    .ms-strip .ms-state.ms-sched{color:var(--gold)}
+    .ms-strip .ms-chev{color:var(--muted);font-size:11px;transition:transform .2s}
+    .ms-strip[aria-expanded=true] .ms-chev{transform:rotate(90deg)}
+    .ms-run-detail{padding:8px 0 12px 32px;border-bottom:1px solid rgba(62,224,255,.1)}
+    .ms-run-detail .ms-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:12px;color:var(--muted)}
+    .ms-run-detail .ms-kv b{color:var(--text);font-weight:600;float:right;font-variant-numeric:tabular-nums}
+    .ms-run-detail .ms-curve-cap{font-size:12px;color:var(--muted);margin:8px 0 4px}
+    .ms-curve{display:block;width:100%;max-width:280px;height:auto}
+    .ms-curve .area{fill:rgba(62,224,255,.14)}
+    .ms-curve .rate{fill:none;stroke:#3ee0ff;stroke-width:2}
+    .ms-curve .cum{fill:none;stroke:#f0c36a;stroke-width:1.5;stroke-dasharray:4 3}
+    .ms-curve .now{stroke:#3effb1;stroke-width:1.5}
+    .ms-legend{font-size:11px;color:var(--muted);margin-top:2px}
+    .ms-legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin:0 4px 0 8px;background:#3ee0ff}
+    .ms-legend i.cum{background:#f0c36a}
+    .ms-more{margin-top:18px;border-top:1px solid rgba(62,224,255,.12);padding-top:10px}
+    .ms-more>summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;list-style:none;text-align:center}
+    .ms-more>summary::-webkit-details-marker{display:none}
+    .ms-more>summary::after{content:" ▾"}
+    .ms-more[open]>summary::after{content:" ▴"}
+    .ms-more-body{padding-top:8px}
+    .ms-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:13px}
+    .ms-sub{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px}
+    .ms-sub-danger{color:#ffb15e}
+    .ms-dim{color:var(--muted);font-weight:400}
+    .ms-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+    .ms-grow{flex:1;min-width:160px}
+    .ms-narrow{width:auto!important;min-width:90px;max-width:150px}
+    .ms-push{margin-left:auto}
+    .ms-input,select.ms-input{width:100%;margin:0;padding:7px 10px;font-family:Sora,sans-serif;font-size:13px;font-weight:500;background:rgba(0,0,0,.3);border:1px solid rgba(62,224,255,.18);border-radius:10px;color:var(--text);outline:none}
+    select.ms-input option{background:#061026}
+    .ms-errs{color:var(--danger);font-size:12px;line-height:1.45}
+    .ms-errs:empty{display:none}
+    .ms-quick{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+    .ms-quick button{font-family:Sora,sans-serif;font-size:11px;color:var(--cyan);background:transparent;border:1px solid rgba(62,224,255,.2);border-radius:999px;padding:3px 9px;cursor:pointer}
+    .ms-quick button:disabled{color:var(--muted)}
+    .ms-warn{border:1px solid rgba(255,93,122,.5);background:rgba(255,93,122,.07);border-radius:12px;padding:10px 12px;font-size:13px}
+    .ms-warn b{color:var(--danger)}
+    .ms-warn p{margin:6px 0;color:var(--text)}
+    .ms-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0 8px}
+    .ms-inline{display:inline-flex;gap:4px;align-items:center;font-size:11px;color:var(--muted);text-transform:none;letter-spacing:0}
+    .ms-danger-btn{font-family:Syne,sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(255,93,122,.22);border:1px solid var(--danger);padding:8px 14px;border-radius:999px;cursor:pointer}
+    #legacyStake{max-width:560px;margin:0 auto}
+    #legacyStake h3{margin:0}
+    #msStake:not([hidden])+#legacyStake{margin-top:26px;padding-top:20px;border-top:1px solid rgba(62,224,255,.14)}
+    #msStake:not([hidden])+#legacyStake h3{color:var(--muted)}
+    #msStake:not([hidden])+#legacyStake .ms-stats b{font-size:16px}
+    .ms-kvline{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;font-size:12px;color:var(--muted);margin:-6px 0 14px}
+    .ms-kvline b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+    .ms-actions3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .ms-accept{margin-top:14px}
+    .ms-owner>summary{text-align:left}
+    .ms-draft{padding:8px 0;border-top:1px solid rgba(62,224,255,.1)}
+    .ms-draft-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+    .ms-draft-body{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;align-items:start}
+    .ms-field{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);min-width:90px}
+    .ms-field.ms-grow{flex:1}
+    .ms-presets{display:flex;gap:4px;flex-wrap:wrap}
+    .ms-presets button{font-family:Sora,sans-serif;font-size:11px;color:var(--muted);background:transparent;border:1px solid rgba(62,224,255,.2);border-radius:999px;padding:3px 9px;cursor:pointer}
+    .ms-presets button.on{color:#021018;background:linear-gradient(90deg,#3ee0ff,#7af);border-color:transparent}
+    .ms-sum{font-size:11px;color:var(--muted);line-height:1.45;margin:4px 0 0}
+    .ms-x{background:transparent;border:0;color:var(--muted);font-size:16px;cursor:pointer}
+    .ms-surplus-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:var(--muted)}
+    .ms-surplus-row b{color:var(--text);font-variant-numeric:tabular-nums}
+    @media(max-width:900px){#msStake{max-width:none}.ms-stats b{font-size:16px}.ms-draft-body{grid-template-columns:1fr}.ms-run-detail{padding-left:0}.ms-narrow{max-width:none;flex:1}}
+    @media(max-width:900px){.pf-net{font-size:26px}.pf-look input{min-width:0}}
+    @media(max-width:900px){
+      header{display:flex;flex-wrap:wrap}
+      .head-links{gap:6px}
+      .seal-btn,.seal-btn img{height:32px;max-width:112px}
+      .trade-row,.stats-grid,.actions{grid-template-columns:1fr}
+      .chart-frame{height:360px;min-height:360px}
+      .desk-live .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:18px}
+      .desk-live .tabs button{font-size:11px;padding:10px 4px}
+    }
+    .launchmcp{display:flex;justify-content:center;margin:20px 0 28px}
+    .launchmcp a{display:inline-block;opacity:.6;transition:opacity .2s ease;line-height:0}
+    .launchmcp a:hover,.launchmcp a:focus-visible{opacity:1}
+    .launchmcp img{display:block;width:100px;height:26px}
+  </style>
+</head>
+<body>
+  <div class="space alt-blazar" id="space"></div>
+  <div class="stars"></div>
+  <div class="stars2"></div>
+  <div class="vignette"></div>
+
+  <header>
+    <div class="brand">
+      <img data-img="coin" alt="BzB" />
+      <div>
+        <h1>BlazarSwap</h1>
+        <span>Polygon</span>
+      </div>
+    </div>
+    <div class="head-links">
+      <a class="seal-btn" href="https://launch.blazarforce.net/#/" aria-label="Launch a token"><img src="launch-btn.jpg" alt="Launch" /></a>
+      <a class="seal-btn" href="blazar-apps.html" aria-label="Blazar Apps"><img src="apps-btn.png" alt="Blazar Apps" /></a>
+      <a href="agents.html" aria-label="Agents: connect AI agents and bots" style="display:inline-flex;align-items:center;height:40px;padding:0 16px;border:1px solid var(--stroke);border-radius:999px;background:rgba(62,224,255,.08);color:var(--cyan);font-family:Syne,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;white-space:nowrap">Agents</a>
+    </div>
+    <div class="wallet">
+      <button class="ghost" id="muteBtn" type="button">Sound on</button>
+      <div class="chip" id="networkChip">Not connected</div>
+      <div class="wallet-menu" id="walletMenu">
+        <button class="connect" id="connectBtn" type="button" aria-haspopup="true" aria-expanded="false">Connect</button>
+        <div class="wallet-drop" id="walletDrop" hidden>
+          <button type="button" id="useMetaMask" data-wallet="metamask">MetaMask</button>
+          <button type="button" id="useRabby" data-wallet="rabby">Rabby</button>
+          <button type="button" id="usePhantom" data-wallet="phantom">Phantom</button>
+          <button type="button" id="disconnectBtn" hidden>Log out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <audio id="bgm" loop preload="auto" src="audio/theme.mp3?v=ruins"></audio>
+
+  <main>
+    <section class="desk desk-live">
+      <div class="tabs" role="tablist">
+        <button class="active" id="tab-swap" data-tab="swap" type="button">Swap</button>
+        <button id="tab-profile" data-tab="profile" type="button">Profile</button>
+        <button id="tab-liq" data-tab="liq" type="button">Liquidity</button>
+        <button id="tab-stake" data-tab="stake" type="button">Stake BZB</button>
+        <button id="tab-board" data-tab="board" type="button">Leaderboard</button>
+      </div>
+
+      <div class="trade-row" id="swap-layout">
+        <div class="panel card pane visible" id="pane-swap">
+          <h3>Swap</h3>
+          <p class="status" id="swapStatus">Quotes use the fee router. Nothing is signed until you press Swap.</p>
+          <div class="leg">
+            <div class="leg-top"><span>From</span><span class="bal-row"><button class="max" id="maxIn" type="button">Max</button><span id="balIn">Balance —</span></span></div>
+            <div class="leg-top">
+              <input id="amountIn" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+              <select id="tokenIn" aria-label="Token to sell"></select>
+            </div>
+          </div>
+          <div class="flip"><button id="flipBtn" title="Switch tokens" type="button">⇅</button></div>
+          <div class="leg">
+            <div class="leg-top"><span>To</span><span id="balOut">Balance —</span></div>
+            <div class="leg-top">
+              <input id="amountOut" class="amt" type="text" inputmode="decimal" placeholder="0.0" readonly />
+              <select id="tokenOut" aria-label="Token to buy"></select>
+            </div>
+          </div>
+          <div class="meta">
+            <div><span>Route</span><span id="routeLabel">—</span></div>
+            <div><span>Minimum received</span><span id="minOutLabel">—</span></div>
+            <div><span>Wrapper fee</span><span id="feeLabel">—</span></div>
+            <div><span>Gas estimate</span><span id="gasLabel">—</span></div>
+            <div class="slip-row"><span>Slippage</span><span class="slip-picks"><button type="button" data-slip="0.1">0.1%</button><button type="button" data-slip="0.5" class="on">0.5%</button><button type="button" data-slip="1">1%</button><input class="slip-input" id="slippage" type="text" inputmode="decimal" value="0.50" />%</span></div>
+          </div>
+          <details class="fine">
+            <summary>Route detail</summary>
+            <p id="routeDetail">Allowlisted venues only. The chart is not the route.</p>
+          </details>
+          <button class="primary full" id="swapBtn" type="button">Swap</button>
+          <div class="log" id="swapLog" role="status"></div>
+        </div>
+        <section class="chart-wrap panel" id="chart-card">
+          <div class="chart-top">
+            <h3>BZB pool</h3>
+            <a id="chartLink" href="https://www.geckoterminal.com/polygon_pos/pools/0x6ccd623a2002f5198f7acd94011af1be0a193307" target="_blank" rel="noopener">GeckoTerminal</a>
+          </div>
+          <p class="chart-meta"><span id="chartLiq">Liquidity —</span> · <span id="chartAge">Age —</span></p>
+          <div class="chart-frame" id="chartFrame">
+            <iframe class="chart-layer live" id="geckoChart" title="BZB pool chart" loading="lazy" allow="clipboard-write" allowfullscreen src="https://www.geckoterminal.com/polygon_pos/pools/0x6ccd623a2002f5198f7acd94011af1be0a193307?embed=1&amp;info=0&amp;swaps=0&amp;light_chart=0&amp;chart_type=price&amp;resolution=15m&amp;bg_color=030712"></iframe>
+            <iframe class="chart-layer" id="geckoChartBack" title="" aria-hidden="true" allow="clipboard-write" allowfullscreen></iframe>
+            <p class="chart-empty" id="chartEmpty"></p>
+          </div>
+          <p class="chart-note" id="chartNote">BzB / WPOL on QuickSwap, the pool GeckoTerminal actually lists. The Blazar pair is not on GeckoTerminal. Swaps still search every allowlisted venue.</p>
+        </section>
+      </div>
+
+      <div class="panel card pane" id="pane-stake" hidden>
+        <section id="msStake" hidden>
+          <div class="ms-title"><h3>Stake BZB</h3><span class="ms-pill ms-pill-warn" id="msPausedTag" hidden>Paused</span></div>
+          <div class="ms-stats">
+            <div><small>Your stake</small><b id="msStaked">—</b></div>
+            <div><small>Total staked</small><b id="msTotal">—</b></div>
+            <div><small>APR</small><b id="msApr">—</b></div>
+          </div>
+          <div class="ms-seg" role="tablist" aria-label="Stake or withdraw">
+            <button type="button" class="on" data-mode="stake" id="msModeStake" role="tab" aria-selected="true">Stake</button>
+            <button type="button" data-mode="withdraw" id="msModeWithdraw" role="tab" aria-selected="false">Withdraw</button>
+          </div>
+          <div class="leg ms-leg">
+            <div class="leg-top"><span id="msBalLabel">Wallet <b id="msWallet">—</b> BZB</span><button class="ms-link" id="msMax" type="button">Max</button></div>
+            <input id="msAmount" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+          </div>
+          <button class="primary full" id="msActionBtn" type="button">Stake</button>
+          <p class="ms-hint" id="msHint">No lock, no fee. Min 1 BZB.</p>
+          <div class="log" id="msLog" role="status"></div>
+
+          <div class="ms-block">
+            <div class="ms-block-head"><span>Rewards</span><span class="ms-head-actions">
+              <!-- TODO(multireward-agent): shown when FEATURES.compound / FEATURES.claimAllSkipping are on (stake-multi-contract.mjs). -->
+              <label class="ms-inline" id="msSkipBrokenWrap" hidden><input type="checkbox" id="msSkipBroken" /> Skip broken</label>
+              <button class="ms-link" id="msCompoundBtn" type="button" hidden>Compound</button>
+              <button class="ghost ms-sm" id="msClaimAllBtn" type="button">Claim all</button></span></div>
+            <div id="msEarned"></div>
+          </div>
+
+          <div class="ms-block">
+            <div class="ms-block-head"><span>Active rewards</span><small id="msRunCount"></small></div>
+            <div id="msRuns"></div>
+          </div>
+
+          <details class="ms-more" id="msMore">
+            <summary>More</summary>
+            <div class="ms-more-body">
+              <div class="ms-line"><span>Withdraw everything and claim all</span><button class="ghost ms-sm" id="msExitBtn" type="button">Exit</button></div>
+              <div class="ms-line"><span>Save earnings without claiming</span><button class="ghost ms-sm" id="msCheckpointBtn" type="button">Checkpoint</button></div>
+              <div class="ms-sub">Claim to another address</div>
+              <div class="ms-row">
+                <select id="msClaimToToken" class="ms-input ms-narrow" aria-label="Token"></select>
+                <input id="msClaimToAddr" class="ms-input ms-grow" type="text" placeholder="0x… a wallet you control" autocomplete="off" spellcheck="false" aria-label="Send to" />
+                <button class="ghost ms-sm" id="msClaimToBtn" type="button">Send</button>
+              </div>
+              <div class="ms-danger" id="msDanger">
+                <div class="ms-sub ms-sub-danger">Emergency withdraw</div>
+                <div class="ms-warn" id="msEmergencyWarn">
+                  <b>Only use this if a normal Withdraw fails.</b>
+                  <p>Returns your full stake without calling any reward token. Earnings so far stay claimable. The wallet will show a gas limit of at least 1.1M; you only pay what's used.</p>
+                  <label class="ms-check"><input type="checkbox" id="msEmergencyAck" /> Withdraw failed and I want my full stake back now.</label>
+                  <button class="ms-danger-btn" id="msEmergencyBtn" type="button" disabled>Emergency withdraw</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="ms-line ms-accept" id="msAccept" hidden>
+            <span>You're the pending owner of this contract.</span>
+            <button class="primary ms-sm" id="msAcceptBtn" type="button">Accept ownership</button>
+          </div>
+
+          <details class="ms-more ms-owner" id="msOwner" hidden>
+            <summary>Owner panel</summary>
+            <div class="ms-more-body">
+              <div class="ms-line"><span>Staking <b id="msPauseState">—</b> <small class="ms-dim">(pause blocks new stakes and runs only)</small></span><button class="ghost ms-sm" id="msPauseBtn" type="button">Pause</button></div>
+
+              <div class="ms-sub">Reward tokens <small class="ms-dim" id="msTokenSlots"></small></div>
+              <p class="ms-hint">Permanent once listed. Plain ERC-20s only.</p>
+              <div class="ms-quick" id="msQuickTokens"></div>
+              <div class="ms-row">
+                <input id="msAddTokens" class="ms-input ms-grow" type="text" placeholder="0x…, 0x…" autocomplete="off" spellcheck="false" aria-label="Token addresses" />
+                <button class="ghost ms-sm" id="msAddTokensBtn" type="button">List</button>
+              </div>
+              <div class="ms-errs" id="msAddErrs"></div>
+
+              <div class="ms-sub">New runs</div>
+              <p class="ms-hint">Each run is independent and never changes. Max 5 unfinished per token.</p>
+              <div id="msDrafts"></div>
+              <div class="ms-row">
+                <button class="ms-link" id="msAddDraftBtn" type="button">+ Add run</button>
+                <button class="primary ms-sm ms-push" id="msCreateRunsBtn" type="button">Approve and create</button>
+              </div>
+              <div class="ms-errs" id="msRunErrs"></div>
+
+              <div class="ms-sub">Recover surplus</div>
+              <p class="ms-hint">Only tokens beyond stakes, owed rewards and scheduled runs.</p>
+              <div id="msSurplus"></div>
+              <div class="ms-row">
+                <select id="msRecoverToken" class="ms-input ms-narrow" aria-label="Token"></select>
+                <input id="msRecoverAmount" class="ms-input ms-narrow" type="text" inputmode="decimal" placeholder="Amount" autocomplete="off" aria-label="Amount" />
+                <button class="ms-link" id="msRecoverMax" type="button">Max</button>
+                <input id="msRecoverTo" class="ms-input ms-grow" type="text" placeholder="To 0x…" autocomplete="off" spellcheck="false" aria-label="To" />
+                <button class="ghost ms-sm" id="msRecoverBtn" type="button">Recover</button>
+              </div>
+              <div class="ms-errs" id="msRecoverErrs"></div>
+              <div class="log" id="msOwnerLog" role="status"></div>
+            </div>
+          </details>
+        </section>
+
+        <section id="legacyStake" class="ms-legacy">
+          <div class="ms-title"><h3 id="legacyTitle">Stake BZB</h3><span class="ms-pill" id="legacyEraTag">Era 2</span></div>
+          <div class="ms-stats">
+            <div><small>Your stake</small><b id="stakeStaked">—</b></div>
+            <div><small>Earned</small><b id="stakeEarned">—</b></div>
+            <div><small>APR</small><b id="stakeRate">—</b></div>
+          </div>
+          <div class="ms-kvline">
+            <span>Rewards <b id="stakeRateLabel">—</b></span>
+            <span>Ends <b id="stakePeriod">—</b></span>
+            <span>Total <b id="stakeFloat">—</b></span>
+          </div>
+          <div class="leg ms-leg">
+            <div class="leg-top"><span>Wallet <b id="stakeWallet">—</b> BZB</span><span class="ms-head-actions"><button class="ms-link" id="maxStake" type="button">Max</button><button class="ms-link" id="maxStakeStaked" type="button">All staked</button></span></div>
+            <input id="stakeAmount" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+          </div>
+          <div class="ms-actions3">
+            <button class="primary" id="stakeBtn" type="button">Stake</button>
+            <button class="ghost" id="withdrawBtn" type="button">Withdraw</button>
+            <button class="ghost" id="claimStakeBtn" type="button">Claim</button>
+          </div>
+          <p class="ms-hint" id="stakeStatus">No lock, no fee. Each action waits for your signature.</p>
+          <div class="log" id="stakeLog" role="status"></div>
+        </section>
+      </div>
+
+      <div class="panel card pane" id="pane-liq" hidden>
+        <h3>Liquidity</h3>
+        <p class="chart-note">This wallet's LP positions on BlazarSwap, QuickSwap, Uniswap, Sushi, and ApeSwap. Add and remove below are for BlazarSwap pools. Other venues open the venue's own manage page.</p>
+        <p class="status" id="liqStatus">POL / BZB on the Blazar factory. POL wraps to WPOL in the deposit.</p>
+        <div id="posList"></div>
+        <p class="status" id="posStatus"></p>
+        <div class="leg">
+          <div class="leg-top"><span id="liqNameA">POL</span><button class="max" id="maxLiqA" type="button">Max</button></div>
+          <div class="leg-top">
+            <input id="liqAmtA" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+            <select id="liqA" aria-label="POL"></select>
+          </div>
+        </div>
+        <div class="leg">
+          <div class="leg-top"><span id="liqNameB">BZB</span><button class="max" id="maxLiqB" type="button">Max</button></div>
+          <div class="leg-top">
+            <input id="liqAmtB" class="amt" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+            <select id="liqB" aria-label="BZB"></select>
+          </div>
+        </div>
+        <div class="slip-row"><span>Slippage</span><span class="slip-picks"><input class="slip-input" id="liqSlippage" type="text" inputmode="decimal" value="0.50" />%</span></div>
+        <button class="primary full" id="addLiqBtn" type="button">Add liquidity</button>
+        <div class="log" id="liqLog" role="status"></div>
+      </div>
+
+      <div class="panel card pane" id="pane-profile" hidden>
+        <div class="pf-head">
+          <div>
+            <h3>Profile</h3>
+            <p class="pf-sub" id="pfAddr"></p>
+          </div>
+          <button class="ghost" id="pfRefresh" type="button">Refresh</button>
+        </div>
+        <div class="pf-look">
+          <input id="pfInput" type="text" placeholder="Paste any Polygon address to view it (read-only)" autocomplete="off" spellcheck="false" aria-label="Wallet address" />
+          <button class="ghost" id="pfView" type="button">View</button>
+          <button class="ghost" id="pfMine" type="button" hidden>My wallet</button>
+        </div>
+        <p class="status" id="pfInputMsg"></p>
+        <p class="status" id="pfEmpty">Connect a wallet or paste an address to see its tokens and DeFi positions.</p>
+        <div id="pfBody" hidden>
+          <small class="pf-sub">Approx. net worth</small>
+          <div class="pf-net" id="pfNet">—</div>
+          <p class="pf-sub" id="pfSplit"></p>
+          <section class="pf-sec">
+            <div class="pf-sec-head"><h4>Tokens</h4><b id="pfTokTotal"></b></div>
+            <div id="pfTokens"></div>
+            <div class="pf-links">
+              <button class="pf-link" id="pfTokenMore" type="button" hidden>Show all tokens</button>
+              <button class="pf-link" id="pfSmall" type="button" hidden>Show small balances</button>
+            </div>
+          </section>
+          <section class="pf-sec">
+            <div class="pf-sec-head"><h4>DeFi positions</h4><b id="pfPosTotal"></b></div>
+            <div id="pfPositions"></div>
+          </section>
+          <p class="chart-note" id="pfNote"></p>
+          <p class="chart-note">Covers BlazarSwap V2 LP, staking and trading rewards; QuickSwap v2, v3 and v4; Uniswap v3; SushiSwap and ApeSwap V2; Aave v3 on Polygon. Viewing never asks for a signature.</p>
+        </div>
+      </div>
+
+      <div class="panel card pane" id="pane-board" hidden>
+        <h3>Leaderboard</h3>
+        <p class="status" id="boardStatus">Loading BZB buys and sells from the fee router.</p>
+        <p class="chart-note">BZB trading counts at its full dollar value. A buy is scored on the POL, WETH, WBTC, USDC, or USDT you paid. A sell is scored on those tokens when you receive them. Small trades count. The price is the previous block's Chainlink price. Pool prices are not used.</p>
+        <div class="row-actions">
+          <label>Day <select id="boardDay" aria-label="Score day"></select></label>
+          <button class="ghost" id="boardRetry" type="button">Reload</button>
+          <button class="primary" id="claimRewardBtn" type="button" hidden>Claim posted BZB</button>
+        </div>
+        <p class="status" id="boardFund"></p>
+        <div class="board-wrap">
+          <table class="board">
+            <thead>
+              <tr><th>Rank</th><th>Trader</th><th>Scored USD</th><th>Schedule</th><th>Posted</th></tr>
+            </thead>
+            <tbody id="boardBody"></tbody>
+          </table>
+        </div>
+        <p class="status" id="boardCoverage"></p>
+        <details class="fine">
+          <summary>Scoring rules</summary>
+          <p>BZB buys and sells are both scored at their full dollar value. Points use the previous block's Chainlink price for WPOL, WETH, WBTC, USDC, and USDT. A buy of BZB is scored on the tokens you paid. A sell of BZB is scored on the tokens you received when those are one of the priced assets. If neither side has a feed, the score is zero. Spot prices are not used. Native POL is priced as WPOL. There is no minimum trade size and no daily wallet cap. The scored amount is what the router kept after refunds. A wallet's reverse trade within 10 minutes is netted. The visible board is 50. Only the top 25 can be paid in BZB, at 15%, 10%, 5%, then a descending share of the remaining 70%, and empty ranks are not redistributed. The schedule is an estimate. It is not a payment. Posted and claimable BZB come from the rewards contract. That contract is unfunded until someone posts a day, and this page does not post winners or move rewards.</p>
+        </details>
+        <div class="log" id="boardLog" role="status"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="launchmcp">
+    <a href="https://launchmcp.co?utm_source=badge&utm_medium=referral" target="_blank" rel="nofollow noopener noreferrer">
+      <img src="https://launchmcp.co/featured-badge-white.png?v=1" alt="Featured on Launch MCP" width="100" height="26" />
+    </a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js" integrity="sha384-6Zl0Pc8zjSz8KvmNeXRvUQgY4ryFb+BwDvKCmLYcBME0joAaru491tQgi9B7zsMM" crossorigin="anonymous"></script>
+  <script src="js/images.js"></script>
+  <script src="js/config.js?v=desk29"></script>
+  <script>
+    (function () {
+      var imgs = window.BLAZAR_IMGS || {};
+      document.querySelectorAll("[data-img]").forEach(function (el) {
+        if (imgs[el.getAttribute("data-img")]) el.src = imgs[el.getAttribute("data-img")];
+      });
+      var space = document.getElementById("space");
+      if (space && imgs.blazar) {
+        space.style.backgroundImage = "linear-gradient(180deg, rgba(3,7,18,0.55), rgba(3,7,18,0.88)), url(" + imgs.blazar + ")";
+      }
+    })();
+  </script>
+  <script src="js/music.js?v=snd1"></script>
+  <script type="module" src="js/desk.js?v=desk29"></script>
+</body>
+</html>

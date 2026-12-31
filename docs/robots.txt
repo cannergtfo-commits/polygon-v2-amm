@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Machine-readable indexes
+# https://blazarforce.net/llms.txt
+# https://blazarforce.net/llms-full.txt
+# https://blazarforce.net/bbc-llms.txt
+# https://blazarforce.net/bbc-facts.json
